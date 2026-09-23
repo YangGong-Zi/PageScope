@@ -1,0 +1,35 @@
+{
+  "name": "pagescope",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "PageScope — PDF & Image Diff",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "py:dev": "uv run --project server uvicorn main:app --reload --port 8000 --app-dir server",
+    "py:build": "uv run --project server python server/build.py",
+    "dev:all": "concurrently -n web,py -c cyan,green \"pnpm dev\" \"pnpm py:dev\"",
+    "build:all": "pnpm build && pnpm py:build",
+    "gen:types": "bash scripts/gen-types.sh",
+    "validate:contract": "bash scripts/validate-contract.sh",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.1.1",
+    "@tauri-apps/plugin-dialog": "^2.2.0",
+    "axios": "^1.7.9",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.1.0",
+    "@types/node": "^26.6.2",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "concurrently": "^9.1.0",
+    "openapi-typescript": "^7.4.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vue-tsc": "^2.1.10"
+  }
+}

@@ -1,0 +1,28 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  /* Tauri 里禁掉整页回弹，滚动手感更像原生应用 */
+  overscroll-behavior: none;
+  background: #fff;
+}
+
+/* 桌面应用里文本默认不可选，只有内容区放开 */
+body {
+  user-select: none;
+}
+
+.overview .text,
+p {
+  user-select: text;
+}

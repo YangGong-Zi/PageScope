@@ -1,0 +1,6 @@
+# pnpm 10+ 的配置入口（package.json 里的 "pnpm" 字段已不再被读取）
+#
+# esbuild 需要跑安装脚本才能就位平台相关的二进制，而 vite 依赖它。
+# pnpm 默认拦掉所有 postinstall（防供应链攻击），所以要显式放行。
+allowBuilds:
+  esbuild: true

@@ -1,0 +1,29 @@
+# ---- 前端 ----
+node_modules/
+dist/
+*.local
+.DS_Store
+
+# ---- Rust / Tauri ----
+src-tauri/target/
+src-tauri/gen/
+# ⚠️ PyInstaller 产物，几百 MB，最容易误提交
+src-tauri/binaries/engine/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+server/dist/
+server/build/
+*.egg-info/
+
+# ---- 模型（永不入库）----
+*.onnx
+server/models/
+
+# ---- 生成物 ----
+openapi.json
+.env
+.env.*
+!.env.example

@@ -1,0 +1,38 @@
+[project]
+name = "pagescope"
+version = "0.1.0"
+description = "PageScope engine — PDF & Image Diff"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.34",
+    "pydantic>=2.10",
+    "python-multipart>=0.0.20",
+    # PDF 解析：pdfplumber 抽文本（MIT），pypdfium2 渲染页面（Apache-2.0）。
+    # 刻意不用 PyMuPDF——它是 AGPL，闭源商用要买授权。
+    "pdfplumber>=0.11.5",
+    "pypdfium2>=4.30",
+    # diff 引擎
+    "rapidfuzz>=3.11",
+    "diff-match-patch>=20230430",
+]
+
+[project.optional-dependencies]
+# OCR 只在处理扫描件时才需要。主输入是电子版 PDF 的话装都不用装。
+#   uv sync --project server --extra ocr
+ocr = [
+    "rapidocr>=3.0",
+    "onnxruntime>=1.20",
+]
+dev = [
+    "pyinstaller>=6.11",
+    "httpx>=0.28",
+    "pytest>=8.3",
+]
+
+[tool.uv]
+# 这是个应用不是库，不需要构建安装自己
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
