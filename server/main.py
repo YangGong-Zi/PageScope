@@ -25,6 +25,15 @@ from app.api import create_app
 from app.runtime import runtime
 
 
+# `pnpm py:dev` 用的是 uvicorn 的 `main:app` 形式，它要求模块级存在一个
+# 名为 app 的属性；而 main() 里那个 app 是函数内的局部变量，外部看不见。
+# 这里补一个模块级实例，dev / 独立部署走这条路。
+#
+# ⚠️ 它和 main() 那条路径（sidecar）不冲突：端口绑定、握手 JSON、
+#    stdin EOF 自杀这些都由 main() 自己管，跟这个对象无关。
+app = create_app()
+
+
 def _watch_parent() -> None:
     """父进程退出 → stdin EOF → 自杀。
 

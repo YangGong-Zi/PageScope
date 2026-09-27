@@ -25,6 +25,19 @@ DEFAULT_DPI = 150
 
 
 @dataclass
+class CharBox:
+    """单个字符的水平范围（PDF point）。
+
+    ⚠️ 只保留 x0/x1：纵向范围用整行的 top/bottom——同一行内字符的高度差异
+    对高亮框没有意义，取整行反而更稳。
+    """
+
+    text: str
+    x0: float
+    x1: float
+
+
+@dataclass
 class TextLine:
     """一行文本及其在**页面坐标点**下的位置。"""
 
@@ -35,6 +48,19 @@ class TextLine:
     bottom: float
     font: str = ""
     size: float = 0.0
+    chars: list[CharBox] = field(default_factory=list)
+    """逐字符位置，用于把高亮框收窄到「真正改动的那几个字」。
+
+    ⚠️ 不要用 `text` 的下标去索引 `chars`：pdfplumber 会在字符间隙自动插空格，
+    `text` 里的空格在 chars 里并不存在（实测 text="Contract A" 时 chars 只有 9 个）。
+    需要按字符定位请用 `char_text`。"""
+
+    @property
+    def char_text(self) -> str:
+        """与 `chars` **逐字符对齐**的文本；抽不到 chars 时退回 `text`。"""
+        if not self.chars:
+            return self.text
+        return "".join(c.text for c in self.chars)
 
 
 @dataclass
@@ -119,6 +145,14 @@ class PdfParser:
                     bottom=ln["bottom"],
                     font=font,
                     size=size,
+                    chars=[
+                        CharBox(
+                            text=c.get("text", ""),
+                            x0=float(c.get("x0", 0.0)),
+                            x1=float(c.get("x1", 0.0)),
+                        )
+                        for c in chars
+                    ],
                 )
             )
         return lines

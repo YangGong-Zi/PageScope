@@ -1,0 +1,19 @@
+# 只影响本项目的 cargo 源配置。
+#
+# 直连 crates.io 在国内约 70 KB/s，Tauri 的依赖树要下 100+ MB，
+# 首次构建会拖到半小时以上。这里换成 rsproxy.cn 的 sparse 镜像。
+#
+# 不需要了直接删掉本文件即可恢复默认源；想全局生效就把内容挪到 ~/.cargo/config.toml。
+
+[source.crates-io]
+replace-with = "rsproxy-sparse"
+
+[source.rsproxy-sparse]
+registry = "sparse+https://rsproxy.cn/index/"
+
+[registries.rsproxy]
+index = "sparse+https://rsproxy.cn/index/"
+
+# 少数 crate 的源码在 git 上，走 git 前先配好凭据更稳
+[net]
+git-fetch-with-cli = true

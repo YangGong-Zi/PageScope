@@ -106,6 +106,9 @@ pub fn spawn(app: &AppHandle) -> Result<EngineInfo, String> {
 
     // ---- 握手：用一个线程读首行，主线程带超时等待 ----
     let (tx, rx) = mpsc::channel::<String>();
+    // ⚠️ 线程要求 'static，所以必须先 clone 出一份 AppHandle 的所有权，
+    //    不能把外面借来的 &AppHandle 借进线程里。
+    let handle = app.clone();
     let mut reader = BufReader::new(stdout);
     std::thread::spawn(move || {
         let mut line = String::new();
@@ -121,7 +124,7 @@ pub fn spawn(app: &AppHandle) -> Result<EngineInfo, String> {
         // EOF = 进程退出了
         if !SHUTTING_DOWN.load(Ordering::SeqCst) {
             log::error!("引擎意外退出");
-            let _ = app.emit("engine-exited", ());
+            let _ = handle.emit("engine-exited", ());
         }
     });
 

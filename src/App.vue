@@ -1,17 +1,21 @@
 <script setup lang="ts">
 /**
- * 垂直切片：证明「Tauri 起 → 拿端口 → 选文件 → 上传 → 轮询 → 渲染」跑得通。
+ * PageScope —— 应用外壳。
  *
- * 这不是最终 UI。真正的差异检视界面请从 fe-gewu-contract 搬
- * CanvasForDoc / TargetCanvas 过来，替换掉这里的简化版。
+ * 只负责「选文件 → 发起比对 → 拿结果」这条业务流程和顶栏状态；
+ * 真正的差异检视界面在 src/views/compare/（结构照搬 fe-gewu-contract）。
+ *
+ * ⚠️ 边界铁律：这里走的是 HTTP 业务通道（src/api/）+ 桌面能力通道（src/desktop/）。
+ *    Rust 只负责弹对话框返回路径，读文件、算差异一律在 Python 侧。
  */
 import { computed, onMounted, ref } from 'vue'
-import PageCanvas from '@/components/PageCanvas.vue'
-import { imageURL } from '@/api/client'
+import CompareView from '@/views/compare/index.vue'
+import { MOCK_RENDER_DATA } from '@/views/compare/mock'
 import { createTaskByPath, pollTask, type TaskData } from '@/api/compare'
+import { imageURL } from '@/api/client'
 import { pickDocument } from '@/desktop'
 import { engineInfo } from '@/desktop/engine'
-import { DiffTypeLabel } from '@common/constants'
+import { FEATURE_FLAGS } from '@common/feature-flags'
 
 const engine = ref<{ port: number; pid: number } | null>(null)
 const engineError = ref('')
@@ -23,11 +27,14 @@ const progress = ref(0)
 const result = ref<TaskData | null>(null)
 const error = ref('')
 const baseURL = ref('')
-const activeIds = ref<Set<string>>(new Set())
+
+/** 开发模式下的示例数据开关：diff 引擎还没接，用它验证视图层 */
+const useMock = ref(false)
 
 const canRun = computed(() => !!oldPath.value && !!newPath.value && !running.value)
-
-const pageWidth = 460
+const renderData = computed(() =>
+  useMock.value ? MOCK_RENDER_DATA : (result.value?.renderData ?? null),
+)
 
 onMounted(async () => {
   try {
@@ -70,22 +77,6 @@ async function run() {
     running.value = false
   }
 }
-
-function toggle(pairId: string) {
-  const next = new Set(activeIds.value)
-  if (next.has(pairId)) next.delete(pairId)
-  else next.add(pairId)
-  activeIds.value = next
-}
-
-const allDiffs = computed(() => {
-  const r = result.value?.renderData
-  if (!r) return []
-  return [
-    ...r.old.pages.flatMap((p) => p.diffs.map((d) => ({ ...d, side: 'old' as const }))),
-    ...r.new.pages.flatMap((p) => p.diffs.map((d) => ({ ...d, side: 'new' as const }))),
-  ]
-})
 </script>
 
 <template>
@@ -93,6 +84,10 @@ const allDiffs = computed(() => {
     <header>
       <h1>PageScope</h1>
       <span class="subtitle">PDF &amp; Image Diff</span>
+      <label v-if="FEATURE_FLAGS.DEVTOOLS" class="mock">
+        <input type="checkbox" v-model="useMock" />
+        示例数据
+      </label>
       <span class="engine" :class="{ bad: engineError }">
         {{ engineError || (engine ? `引擎 :${engine.port} (pid ${engine.pid})` : '引擎连接中…') }}
       </span>
@@ -112,59 +107,17 @@ const allDiffs = computed(() => {
 
     <p v-if="error" class="error">{{ error }}</p>
 
-    <section v-if="result?.renderData" class="summary">
-      <span>共 <b>{{ result.renderData.summary.totalDiffs }}</b> 处差异</span>
-      <span class="added">新增 {{ result.renderData.summary.additions }}</span>
-      <span class="removed">删除 {{ result.renderData.summary.deletions }}</span>
-      <span class="modified">修改 {{ result.renderData.summary.replacements }}</span>
-    </section>
-
-    <section v-if="result?.renderData" class="panes">
-      <div class="pane">
-        <h2>{{ result.renderData.old.name }}</h2>
-        <PageCanvas
-          v-for="p in result.renderData.old.pages"
-          :key="p.uuid || p.page"
-          :page="p"
-          :baseURL="baseURL"
-          :active-ids="activeIds"
-          :display-width="pageWidth"
-        />
-      </div>
-      <div class="pane">
-        <h2>{{ result.renderData.new.name }}</h2>
-        <PageCanvas
-          v-for="p in result.renderData.new.pages"
-          :key="p.uuid || p.page"
-          :page="p"
-          :baseURL="baseURL"
-          :active-ids="activeIds"
-          :display-width="pageWidth"
-        />
-      </div>
-    </section>
-
-    <section v-if="allDiffs.length" class="overview">
-      <h2>差异概览</h2>
-      <ul>
-        <li
-          v-for="(d, i) in allDiffs"
-          :key="i"
-          :class="{ active: activeIds.has(d.pairId) }"
-          @click="toggle(d.pairId)"
-        >
-          <span class="tag" :class="d.diffType">{{ DiffTypeLabel[d.diffType] }}</span>
-          <span class="side">{{ d.side === 'old' ? '旧' : '新' }} P{{ d.page }}</span>
-          <span class="text">{{ d.text }}</span>
-        </li>
-      </ul>
-    </section>
+    <div class="viewer">
+      <CompareView :render-data="renderData" :base-url="baseURL" />
+    </div>
   </div>
 </template>
 
 <style scoped>
 .app {
-  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   font-family: system-ui, -apple-system, 'PingFang SC', sans-serif;
   color: #1f2937;
 }
@@ -173,7 +126,7 @@ header {
   display: flex;
   align-items: baseline;
   gap: 10px;
-  margin-bottom: 16px;
+  padding: 12px 20px 0;
 }
 
 h1 {
@@ -184,6 +137,15 @@ h1 {
 .subtitle {
   color: #6b7280;
   font-size: 13px;
+}
+
+.mock {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #6b7280;
+  cursor: pointer;
 }
 
 .engine {
@@ -199,7 +161,7 @@ h1 {
 .toolbar {
   display: flex;
   gap: 8px;
-  margin-bottom: 12px;
+  padding: 12px 20px;
 }
 
 button {
@@ -227,6 +189,7 @@ button.primary {
 }
 
 .error {
+  margin: 0 20px 12px;
   padding: 10px 12px;
   background: #fef2f2;
   border: 1px solid #fecaca;
@@ -235,91 +198,9 @@ button.primary {
   font-size: 13px;
 }
 
-.summary {
-  display: flex;
-  gap: 16px;
-  padding: 10px 12px;
-  background: #f9fafb;
-  border-radius: 6px;
-  font-size: 13px;
-  margin-bottom: 14px;
-}
-
-.summary .added { color: #059669; }
-.summary .removed { color: #dc2626; }
-.summary .modified { color: #d97706; }
-
-.panes {
-  display: flex;
-  gap: 20px;
-  align-items: flex-start;
-  overflow-x: auto;
-}
-
-.pane {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.pane h2 {
-  font-size: 13px;
-  color: #6b7280;
-  margin: 0;
-  font-weight: 500;
-}
-
-.overview {
-  margin-top: 20px;
-}
-
-.overview h2 {
-  font-size: 14px;
-}
-
-.overview ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  max-height: 220px;
-  overflow-y: auto;
-}
-
-.overview li {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding: 6px 8px;
-  border-radius: 4px;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.overview li:hover,
-.overview li.active {
-  background: #f3f4f6;
-}
-
-.tag {
-  padding: 1px 6px;
-  border-radius: 3px;
-  color: #fff;
-  font-size: 11px;
-}
-
-.tag.added { background: #4bde80; }
-.tag.removed { background: #f87170; }
-.tag.modified { background: #fbbf24; }
-.tag.reference { background: #6366f1; }
-
-.side {
-  color: #9ca3af;
-  font-size: 12px;
-}
-
-.text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+/* 差异视图要撑满剩余高度；min-height: 0 才能让内部的滚动容器正常工作 */
+.viewer {
+  flex: 1;
+  min-height: 0;
 }
 </style>

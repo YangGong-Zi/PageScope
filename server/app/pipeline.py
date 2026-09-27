@@ -1,8 +1,7 @@
-"""比对流水线：解析 → 对齐 → diff → 降噪 → 组装响应。
+"""比对流水线：解析 → 页配对 → 行 diff → 字符级细化 → 组装响应。
 
-当前实现到「解析 + 渲染」为止，diff 引擎是 TODO。
-即便如此，这条链路已经能产出前端可渲染的真实页面图，
-可以立刻用来验证坐标系换算是否正确——那是整个项目最容易出错的一环。
+差异算法本身在 app/diff/ 里，这里只负责串起来，并把坐标从
+PDF point 换成页面图片的像素（前端 bbox 的单位是像素）。
 """
 
 from __future__ import annotations
@@ -10,11 +9,14 @@ from __future__ import annotations
 import traceback
 from pathlib import Path
 
+from app.diff import RegionPt, diff_documents
 from app.parser import PdfParser
-from app.parser.pdf import ParsedPage
+from app.parser.pdf import ParsedPage, to_pixel_bbox
 from app.runtime import runtime
 from app.schema import (
+    BoundingBox,
     DiffDocFieldBO,
+    DiffRegion,
     DiffSummary,
     DocumentDiffData,
     DocumentPage,
@@ -48,25 +50,25 @@ def run_pipeline(
         new_pages = parser.parse(new_path, work / "new", "new")
         data.progress = 0.7
 
-        # ------------------------------------------------------------------ #
-        # TODO: diff 引擎
-        #
-        # 1. 页配对   —— 文本签名 / pHash / DP 对齐（处理页码增删）
-        # 2. 行序列   —— 按阅读顺序拉平
-        # 3. 行级 diff —— difflib.SequenceMatcher(autojunk=False)
-        # 4. 字符级   —— 对 replace 块再 diff 一次，把「整行变黄」细化到「只标改动的几个字」
-        # 5. 降噪     —— 归一化 + rapidfuzz 相似度容忍 + 正则忽略表
-        #
-        # 产出必须是 DiffRegion 列表，且 old/new 两侧共享同一个 pairId——
-        # 前端 TargetCanvas 的连线完全依赖它。
-        # ------------------------------------------------------------------ #
-        old_doc = _to_document(old_path.name, old_pages, task_id, "old")
-        new_doc = _to_document(new_path.name, new_pages, task_id, "new")
+        diff_result = diff_documents(old_pages, new_pages)
+        data.progress = 0.9
+
+        old_doc = _to_document(
+            old_path.name, old_pages, task_id, "old", diff_result.old, parser.scale
+        )
+        new_doc = _to_document(
+            new_path.name, new_pages, task_id, "new", diff_result.new, parser.scale
+        )
 
         data.render_data = DiffDocFieldBO(
             old=old_doc,
             new=new_doc,
-            summary=DiffSummary(),  # TODO: 从 diff 结果统计
+            summary=DiffSummary(
+                total_diffs=diff_result.total,
+                additions=diff_result.additions,
+                deletions=diff_result.deletions,
+                replacements=diff_result.replacements,
+            ),
         )
         data.progress = 1.0
         data.status = TaskStatus.SUCCESS
@@ -82,20 +84,36 @@ def _to_document(
     pages: list[ParsedPage],
     task_id: str,
     side: str,
+    regions: list[list[RegionPt]],
+    scale: float,
 ) -> DocumentDiffData:
-    """ParsedPage → 前端契约的 DocumentDiffData。"""
+    """ParsedPage + 差异区域 → 前端契约的 DocumentDiffData。
+
+    ⚠️ 坐标在这里从 PDF point 换成像素（scale = dpi / 72），且换算只此一处。
+       页宽高来自实际渲染出的图片，两者必须同源，否则 bbox 会整体错位。
+    """
     return DocumentDiffData(
         name=name,
         pages=[
             DocumentPage(
-                page=p.index + 1,
-                image=f"/images/{task_id}/{side}/{p.image_path.name}",
-                width=p.width_px,
-                height=p.height_px,
-                diffs=[],  # TODO: diff 引擎产出
-                total_bbox_count=0,
+                page=page.index + 1,
+                image=f"/images/{task_id}/{side}/{page.image_path.name}",
+                width=page.width_px,
+                height=page.height_px,
+                diffs=[
+                    DiffRegion(
+                        page=page.index + 1,
+                        text=region.text,
+                        bbox=BoundingBox(**to_pixel_bbox(*region.bbox, scale)),
+                        diff_type=region.diff_type,
+                        pair_id=region.pair_id,
+                        conf=None,
+                    )
+                    for region in regions[index]
+                ],
+                total_bbox_count=len(regions[index]),
                 uuid="",  # 由前端 initializePages 填充
             )
-            for p in pages
+            for index, page in enumerate(pages)
         ],
     )

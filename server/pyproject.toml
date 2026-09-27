@@ -36,3 +36,5 @@ package = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# server/ 自己要在 sys.path 上，否则 `import app.*` 找不到
+pythonpath = ["."]

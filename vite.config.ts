@@ -2,9 +2,32 @@ import { fileURLToPath, URL } from 'node:url'
 
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
+import Unocss from 'unocss/vite'
+import { presetAttributify, presetUno, transformerDirectives, transformerVariantGroup } from 'unocss'
+import presetRemToPx from '@unocss/preset-rem-to-px'
+import { createSvgIconsPlugin } from 'vite-plugin-svg-icons'
 
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [
+    vue(),
+
+    // UnoCSS —— 与 fe-gewu-contract 同一套配置，差异视图的组件代码才能逐字对应。
+    //
+    // ⚠️ presetRemToPx 的 baseFontSize 是 4，也就是数字类工具类按 1:1 映射到 px：
+    //    `p-4` = 4px，不是 Uno 默认的 16px。`w-50px` 这类显式 px 不受影响。
+    //    照搬 fe-gewu-contract 的组件时这点必须一致，否则间距会整体放大 4 倍。
+    Unocss({
+      presets: [presetUno(), presetRemToPx({ baseFontSize: 4 }) as never, presetAttributify()],
+      transformers: [transformerDirectives(), transformerVariantGroup()],
+    }),
+
+    // SVG 雪碧图：src/assets/svg/*.svg → <symbol id="文件名">，
+    // 组件里用 <Icon icon-class="icon-append"> 引用（见 src/components/Icon/index.vue）。
+    createSvgIconsPlugin({
+      iconDirs: [fileURLToPath(new URL('./src/assets/svg', import.meta.url))],
+      symbolId: '[name]',
+    }),
+  ],
 
   // Tauri 自己会打印构建信息，Vite 再清一次屏会把它的输出冲掉
   clearScreen: false,

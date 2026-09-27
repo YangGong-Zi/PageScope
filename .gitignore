@@ -8,7 +8,10 @@ dist/
 src-tauri/target/
 src-tauri/gen/
 # ⚠️ PyInstaller 产物，几百 MB，最容易误提交
-src-tauri/binaries/engine/
+# 只忽略目录内容——目录本身必须存在，否则 tauri-build 会报
+# `resource path binaries/engine doesn't exist`，连 tauri dev 都过不去。
+src-tauri/binaries/engine/*
+!src-tauri/binaries/engine/.gitkeep
 
 # ---- Python ----
 __pycache__/
