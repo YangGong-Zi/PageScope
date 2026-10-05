@@ -298,7 +298,7 @@ const goToPage = async (page: number) => {
 defineExpose({
   goToPage,
   currentPage,
-  scrollTop: vs.scrollTop,
+  scrollTop: computed(() => vs.scrollTop),
 })
 </script>
 

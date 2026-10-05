@@ -186,7 +186,8 @@ const updateChildElementsHeight = (): number => {
 const getLeftSolidDataArray = (val: SolidDataItem[]) => {
   selectedDomSolidArray.value = val
   totalChildHeight.value = updateChildElementsHeight()
-  TargetCanvasRef.value.init({ mid: 0 })
+  // 带上中间列当前的滚动位置，否则滚动中重画会把连线拉回文档顶部
+  TargetCanvasRef.value.init({ mid: TargetCanvasRef.value.$el.scrollTop || 0 })
 }
 
 const getRightSoldDataArray = (val: SolidDataItem[]) => {

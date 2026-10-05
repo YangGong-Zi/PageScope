@@ -133,7 +133,7 @@ watch(
   (left) => {
     if (left && left.length > 0) {
       leftSolidArrayCopy.value = left
-      initMidSvg()
+      initMidSvg({ mid: midDomRef.value?.scrollTop ?? 0 })
     }
   },
   { deep: true },
@@ -144,7 +144,7 @@ watch(
   (right) => {
     if (right && right.length > 0) {
       rightSolidArrayCopy.value = cloneDeep(right)
-      initMidSvg()
+      initMidSvg({ mid: midDomRef.value?.scrollTop ?? 0 })
     }
   },
   { deep: true },
@@ -201,7 +201,7 @@ const bindScrollEvent = (e: Event) => {
  * @param val.left 左侧容器的滚动位置（scrollTop）
  * @param val.mid  中间容器的滚动位置（scrollTop）
  */
-const initMidSvg = (val = { left: 0, mid: 0 }) => {
+const initMidSvg = (val: { left?: number; mid?: number } = {}) => {
   if (!midDomCanvasRef.value) return
 
   svgWidth.value = midDomCanvasRef.value.clientWidth || 100
@@ -209,7 +209,8 @@ const initMidSvg = (val = { left: 0, mid: 0 }) => {
     svgHeight.value = props.totalChildHeight
   }
 
-  drawConnectingLines(val)
+  // 调用方常常只传其中一个（另一个当作 0）——不补默认值会让 pathData 里出现 NaN
+  drawConnectingLines({ left: val.left ?? 0, mid: val.mid ?? 0 })
 }
 
 /** 计算并更新连线数据（纯数据处理，不操作 DOM） */

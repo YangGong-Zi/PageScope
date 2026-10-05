@@ -96,6 +96,10 @@ export function useVirtualScroll(options: VirtualScrollOptions) {
     const index = pages.value.findIndex((p) => p.page === page)
     if (index === -1) return
     container.scrollTo({ top: index * singlePageTotalHeight.value, behavior: 'auto' })
+    // ⚠️ 程序化滚动不必等 scroll 事件：浏览器派发 scroll 是异步的，只靠 onScroll
+    //    会让 scrollTop 慢一个事件循环。goToPage 之后（比如 goPageAndActiveItem
+    //    要把中间列滚到同一位置）读到的就会是上一次的旧值。
+    scrollTop.value = container.scrollTop
   }
 
   const detectCurrentPage = computed(() => {
