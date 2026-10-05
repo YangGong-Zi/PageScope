@@ -5,7 +5,8 @@
  */
 import { invoke } from '@tauri-apps/api/core'
 
-const DEV_PORT = 8000
+/** dev 下固定端口：Python 由 `pnpm py:dev` 跑在 8000，与 Rust 无关。 */
+export const DEV_PORT = 8000
 
 let cached: number | null = null
 

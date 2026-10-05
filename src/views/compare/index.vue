@@ -7,10 +7,10 @@
     />
     <div
       v-else
-      class="diff_docs relative w-full h-full bg-gray-100 overflow-hidden flex flex-row justify-start items-end gap-12px p-20px"
+      class="diff_docs relative w-full h-full bg-gray-100 overflow-hidden flex flex-row justify-start items-end gap-12px p-10px"
     >
       <div class="flex-1 h-full flex flex-col min-w-0">
-        <div class="w-full flex items-center justify-between font-500 text-16px">
+        <div class="w-full h-22.5px flex items-center justify-between font-500 text-14px">
           <span class="flex-1 text-left truncate">{{ doc.old.name || '原文档' }}</span>
           <span class="w-50px shrink-0"></span>
           <span class="flex-1 text-left truncate">{{ doc.new.name || '对比文档' }}</span>
@@ -73,8 +73,6 @@
 
 <script lang="ts" setup>
 /**
- * 差异比对视图 —— 对应 fe-gewu-contract 的 contract-result/index.vue。
- *
  * 三栏：原文档 | 中间连线列 | 对比文档，右侧浮出概览面板。
  *
  * 与参考项目的差异（有意为之）：

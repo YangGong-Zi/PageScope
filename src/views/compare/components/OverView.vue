@@ -1,9 +1,9 @@
 <template>
   <div class="w-280px h-[calc(100%-22.5px)] px-10px flex flex-col bg-#FFF rounded-12px shadow-xl">
     <div class="w-full">
-      <h3>对比结果</h3>
+      <h4>对比结果</h4>
     </div>
-    <div class="w-full rounded-12px p-15px flex gap-20px justify-center bg-#f5f7fbcc">
+    <div class="w-full rounded-12px p-15px flex gap-20px justify-center bg-#f5f7fbcc text-14px">
       <div>
         <span class="font-500">差异项</span>
         <span class="color-#2468f2 font-600 px-5px">{{ summaryData?.totalDiffs ?? 0 }}</span>
@@ -15,7 +15,7 @@
       <el-tag type="warning" class="w-33%">修改：{{ summaryData?.replacements ?? 0 }}</el-tag>
       <el-tag type="danger" class="w-33%">删除：{{ summaryData?.deletions ?? 0 }}</el-tag>
     </div>
-    <div class="w-full flex-1 overflow-hidden">
+    <div class="w-full flex-1 overflow-hidden text-12px">
       <div class="w-full h-full flex flex-col gap-10px overflow-y-auto">
         <div
           class="w-full rounded-12px cursor-pointer"

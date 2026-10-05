@@ -14,10 +14,12 @@ import { MOCK_RENDER_DATA } from '@/views/compare/mock'
 import { createTaskByPath, pollTask, type TaskData } from '@/api/compare'
 import { imageURL } from '@/api/client'
 import { pickDocument } from '@/desktop'
-import { engineInfo } from '@/desktop/engine'
+import { DEV_PORT, engineInfo } from '@/desktop/engine'
+import { errorMessage } from '@/utils/error'
 import { FEATURE_FLAGS } from '@common/feature-flags'
 
-const engine = ref<{ port: number; pid: number } | null>(null)
+/** pid 只有 prod（Rust 拉起 sidecar）才有，dev 下拿不到。 */
+const engine = ref<{ port: number; pid: number | null } | null>(null)
 const engineError = ref('')
 
 const oldPath = ref('')
@@ -35,13 +37,22 @@ const canRun = computed(() => !!oldPath.value && !!newPath.value && !running.val
 const renderData = computed(() =>
   useMock.value ? MOCK_RENDER_DATA : (result.value?.renderData ?? null),
 )
+const engineStatus = computed(() => {
+  if (engineError.value) return engineError.value
+  if (!engine.value) return '引擎连接中…'
+  const { port, pid } = engine.value
+  return pid === null ? `引擎 :${port}（dev）` : `引擎 :${port} (pid ${pid})`
+})
 
 onMounted(async () => {
   try {
     baseURL.value = await imageURL('')
-    engine.value = await engineInfo()
+    // ⚠️ dev 下 Rust 根本不 spawn sidecar（见 src-tauri/src/lib.rs 的 setup），
+    //    engine_info 恒返回 null；但引擎确实在跑，不兜底的话顶栏会永远卡在「引擎连接中…」。
+    const info = await engineInfo()
+    engine.value = info ?? (import.meta.env.DEV ? { port: DEV_PORT, pid: null } : null)
   } catch (e) {
-    engineError.value = e instanceof Error ? e.message : String(e)
+    engineError.value = errorMessage(e)
   }
 })
 
@@ -72,7 +83,7 @@ async function run() {
       result.value = data
     }
   } catch (e) {
-    error.value = e instanceof Error ? e.message : String(e)
+    error.value = errorMessage(e)
   } finally {
     running.value = false
   }
@@ -89,20 +100,20 @@ async function run() {
         示例数据
       </label>
       <span class="engine" :class="{ bad: engineError }">
-        {{ engineError || (engine ? `引擎 :${engine.port} (pid ${engine.pid})` : '引擎连接中…') }}
+        {{ engineStatus }}
       </span>
     </header>
 
     <section class="toolbar">
-      <button @click="choose('old')">
+      <el-button @click="choose('old')">
         {{ oldPath ? `旧版：${oldPath.split('/').pop()}` : '选择旧版文档' }}
-      </button>
-      <button @click="choose('new')">
+      </el-button>
+      <el-button @click="choose('new')">
         {{ newPath ? `新版：${newPath.split('/').pop()}` : '选择新版文档' }}
-      </button>
-      <button class="primary" :disabled="!canRun" @click="run">
+      </el-button>
+      <el-button type="primary" :disabled="!canRun" @click="run">
         {{ running ? `比对中 ${Math.round(progress * 100)}%` : '开始比对' }}
-      </button>
+      </el-button>
     </section>
 
     <p v-if="error" class="error">{{ error }}</p>
@@ -160,32 +171,8 @@ h1 {
 
 .toolbar {
   display: flex;
-  gap: 8px;
+  align-items: center;
   padding: 12px 20px;
-}
-
-button {
-  padding: 7px 14px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  background: #fff;
-  cursor: pointer;
-  font-size: 13px;
-}
-
-button:hover:not(:disabled) {
-  border-color: #9ca3af;
-}
-
-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-button.primary {
-  background: #2563eb;
-  border-color: #2563eb;
-  color: #fff;
 }
 
 .error {
