@@ -1,0 +1,70 @@
+/**
+ * 简体中文文案 —— 所有语言的源文件。
+ *
+ * 新增 key 时先加在这里；en-US.ts 用 MessageSchema 做类型约束，
+ * 漏翻或拼错 key 会在 `vue-tsc` 阶段直接报错。
+ */
+const messages = {
+  app: {
+    subtitle: 'PDF 与图片差异比对',
+    engine: {
+      connecting: '引擎连接中…',
+      dev: '引擎 :{port}（开发）',
+      prod: '引擎 :{port}（pid {pid}）',
+    },
+    file: {
+      pickOld: '选择旧版文档',
+      pickNew: '选择新版文档',
+      oldSelected: '旧版：{name}',
+      newSelected: '新版：{name}',
+    },
+    action: {
+      start: '开始比对',
+      running: '比对中 {percent}%',
+    },
+    mock: '示例数据',
+    error: {
+      compareFailed: '比对失败',
+    },
+  },
+  diff: {
+    empty: '还没有比对结果——选择两份文档后点「开始比对」',
+    oldFallback: '原文档',
+    newFallback: '对比文档',
+    type: {
+      added: '新增',
+      removed: '删除',
+      modified: '修改',
+      reference: '参考',
+    },
+    overview: {
+      title: '对比结果',
+      total: '共 {count} 个差异',
+      added: '新增：{count}',
+      modified: '修改：{count}',
+      deleted: '删除：{count}',
+      original: '原文档',
+      revised: '新版',
+      noContent: '（无对应内容）',
+    },
+    pagePlaceholder: '页码',
+  },
+  dialog: {
+    filters: {
+      documents: '文档',
+      pdf: 'PDF',
+      images: '图片',
+    },
+  },
+  error: {
+    engineNotReady: '引擎尚未就绪，请稍候重试',
+  },
+  locale: {
+    label: '语言',
+    zhCN: '简体中文',
+    enUS: 'English',
+  },
+}
+
+export default messages
+export type MessageSchema = typeof messages

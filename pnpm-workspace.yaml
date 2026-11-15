@@ -3,6 +3,8 @@
 # esbuild 需要跑安装脚本才能就位平台相关的二进制，而 vite 依赖它。
 # pnpm 默认拦掉所有 postinstall（防供应链攻击），所以要显式放行。
 allowBuilds:
+  # 可选的原生文件监听器；未启用时 vite 会退回 chokidar。
+  '@parcel/watcher': false
   esbuild: true
   # element-plus → @vueuse/core → vue-demi 的 postinstall，
   # 用来按当前 Vue 版本切换入口，不放行的话运行时 import 会失败。

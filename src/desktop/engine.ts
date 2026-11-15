@@ -4,6 +4,7 @@
  * 这里的每个函数都是一次 Rust invoke。业务请求不要写在这个目录。
  */
 import { invoke } from '@tauri-apps/api/core'
+import { i18n } from '@/i18n'
 
 /** dev 下固定端口：Python 由 `pnpm py:dev` 跑在 8000，与 Rust 无关。 */
 export const DEV_PORT = 8000
@@ -24,7 +25,7 @@ export async function getApiPort(): Promise<number> {
   }
   const port = await invoke<number | null>('get_api_port')
   if (port == null) {
-    throw new Error('引擎尚未就绪，请稍候重试')
+    throw new Error(i18n.global.t('error.engineNotReady'))
   }
   cached = port
   return cached

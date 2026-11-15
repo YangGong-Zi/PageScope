@@ -9,14 +9,6 @@
 export const DIFF_TYPES = ['added', 'removed', 'modified', 'reference'] as const;
 export type DiffType = (typeof DIFF_TYPES)[number];
 
-/** 中文标签 */
-export const DiffTypeLabel: Record<DiffType, string> = {
-  added: '新增',
-  removed: '删除',
-  modified: '修改',
-  reference: '参考',
-};
-
 /** 高亮色 */
 export const DiffTypeColor: Record<DiffType, string> = {
   added: '#4bde80',

@@ -1,19 +1,23 @@
 <template>
   <div class="w-280px h-[calc(100%-22.5px)] px-10px flex flex-col bg-#FFF rounded-12px shadow-xl">
     <div class="w-full">
-      <h4>对比结果</h4>
+      <h4>{{ t('diff.overview.title') }}</h4>
     </div>
     <div class="w-full rounded-12px p-15px flex gap-20px justify-center bg-#f5f7fbcc text-14px">
-      <div>
-        <span class="font-500">差异项</span>
-        <span class="color-#2468f2 font-600 px-5px">{{ summaryData?.totalDiffs ?? 0 }}</span>
-        <span class="font-500">个</span>
-      </div>
+      <span class="font-500">
+        {{ t('diff.overview.total', summaryData?.totalDiffs ?? 0) }}
+      </span>
     </div>
     <div class="w-full py-10px flex gap-4px justify-between">
-      <el-tag type="success" class="w-33%">新增：{{ summaryData?.additions ?? 0 }}</el-tag>
-      <el-tag type="warning" class="w-33%">修改：{{ summaryData?.replacements ?? 0 }}</el-tag>
-      <el-tag type="danger" class="w-33%">删除：{{ summaryData?.deletions ?? 0 }}</el-tag>
+      <el-tag type="success" class="w-33%">
+        {{ t('diff.overview.added', { count: summaryData?.additions ?? 0 }) }}
+      </el-tag>
+      <el-tag type="warning" class="w-33%">
+        {{ t('diff.overview.modified', { count: summaryData?.replacements ?? 0 }) }}
+      </el-tag>
+      <el-tag type="danger" class="w-33%">
+        {{ t('diff.overview.deleted', { count: summaryData?.deletions ?? 0 }) }}
+      </el-tag>
     </div>
     <div class="w-full flex-1 overflow-hidden text-12px">
       <div class="w-full h-full flex flex-col gap-10px overflow-y-auto">
@@ -38,16 +42,16 @@
             <span
               class="rounded-[0_8px_0_8px] px-10px py-2px color-#fff"
               :style="{ 'background-color': `${DiffTypeColorMap[row.diffType]}` }"
-              >{{ DiffTypeMap?.[row.diffType] ?? '参考' }}</span
+              >{{ t(DIFF_TYPE_I18N_KEY[row.diffType]) }}</span
             >
           </div>
           <div class="w-full px-10px">
-            <span class="font-500">原文档</span>
-            <p>{{ row.old?.words ?? '（无对应内容）' }}</p>
+            <span class="font-500">{{ t('diff.overview.original') }}</span>
+            <p>{{ row.old?.words ?? t('diff.overview.noContent') }}</p>
           </div>
           <div class="w-full px-10px">
-            <span class="font-500">新版</span>
-            <p>{{ row.new?.words ?? '（无对应内容）' }}</p>
+            <span class="font-500">{{ t('diff.overview.revised') }}</span>
+            <p>{{ row.new?.words ?? t('diff.overview.noContent') }}</p>
           </div>
         </div>
       </div>
@@ -69,7 +73,8 @@
  * 点击某一条 → 通知父级跳页 + 激活对应 pairId（父级负责 toggle）。
  */
 import { computed } from 'vue'
-import { DiffTypeColorMap, DiffTypeMap, type DiffType, type MarkData } from '../model'
+import { useI18n } from 'vue-i18n'
+import { DiffTypeColorMap, DIFF_TYPE_I18N_KEY, type DiffType, type MarkData } from '../model'
 import { useDiffState } from '../composables/useDiffState'
 
 const props = defineProps<{
@@ -88,6 +93,7 @@ const props = defineProps<{
 const emits = defineEmits(['goPageAndActiveItem'])
 
 const diffState = useDiffState()
+const { t } = useI18n()
 
 interface OverviewRow {
   pairId: string

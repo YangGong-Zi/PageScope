@@ -42,7 +42,8 @@ pagescope/
 ├── common/          # 前后端共享：常量、功能开关、（生成的）类型
 ├── src/             # 前端 Vue 3
 │   ├── api/         # 业务通道 → Python (HTTP)
-│   └── desktop/     # 桌面通道 → Rust (invoke)，一能力一文件
+│   ├── desktop/     # 桌面通道 → Rust (invoke)，一能力一文件
+│   └── i18n/        # 文案与语言切换（zh-CN / en-US）
 ├── src-tauri/       # 桌面壳 Rust
 │   └── src/
 │       ├── paths.rs    # ⚠️ 全项目唯一的路径解析处
@@ -89,6 +90,16 @@ pnpm validate:contract    # CI 用：检查生成结果和提交版本是否一�
 ```
 
 任何时候改了 `schema.py`，**必须**跑一次 `gen:types`，否则 CI 会 fail。
+
+## 国际化
+
+文案集中在 `src/i18n/locales/`：
+
+- `zh-CN.ts` 是源文件，新增文案先加在这里。
+- `en-US.ts` 用 `satisfies MessageSchema` 约束，漏翻或 key 拼错会在 `pnpm build` 的 `vue-tsc` 阶段报错。
+- 语言选择顺序：`localStorage`（`pagescope.locale`）→ 系统语言 → 简体中文。
+- 组件内用 `useI18n()`；`src/desktop/` 这类非 setup 模块用 `i18n.global.t()`。
+- Element Plus 的内置文案通过 `<el-config-provider :locale="elementLocale">` 跟随切换。
 
 ## 已知待办
 

@@ -7,10 +7,18 @@
 import type { DiffRegion, PageData } from '@/api/compare'
 import type { DiffType } from '@common/constants'
 
-// 颜色/标签沿用 fe-gewu-contract 的命名，值仍取自 @common/constants，不复制一份
-export { DiffTypeColor as DiffTypeColorMap, DiffTypeLabel as DiffTypeMap } from '@common/constants'
+// 颜色沿用 fe-gewu-contract 的命名，值仍取自 @common/constants，不复制一份
+export { DiffTypeColor as DiffTypeColorMap } from '@common/constants'
 
 export type { DiffType }
+
+/** 差异类型 → i18n key。文案放在 src/i18n/locales，不要放回 common（那是前后端共享层）。 */
+export const DIFF_TYPE_I18N_KEY = {
+  added: 'diff.type.added',
+  removed: 'diff.type.removed',
+  modified: 'diff.type.modified',
+  reference: 'diff.type.reference',
+} as const satisfies Record<DiffType, string>
 
 /** 前端契约的 BoundingBox：像素坐标，原点在页面左上。 */
 export interface BoundingBox {

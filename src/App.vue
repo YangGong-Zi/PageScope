@@ -9,6 +9,7 @@
  *    Rust 只负责弹对话框返回路径，读文件、算差异一律在 Python 侧。
  */
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import CompareView from '@/views/compare/index.vue'
 import { MOCK_RENDER_DATA } from '@/views/compare/mock'
 import { createTaskByPath, pollTask, type TaskData } from '@/api/compare'
@@ -16,6 +17,8 @@ import { imageURL } from '@/api/client'
 import { pickDocument } from '@/desktop'
 import { DEV_PORT, engineInfo } from '@/desktop/engine'
 import { errorMessage } from '@/utils/error'
+import { elementLocale } from '@/i18n'
+import LocaleSwitch from '@/components/LocaleSwitch.vue'
 import { FEATURE_FLAGS } from '@common/feature-flags'
 
 /** pid 只有 prod（Rust 拉起 sidecar）才有，dev 下拿不到。 */
@@ -33,16 +36,23 @@ const baseURL = ref('')
 /** 开发模式下的示例数据开关：diff 引擎还没接，用它验证视图层 */
 const useMock = ref(false)
 
+const { t } = useI18n()
+
 const canRun = computed(() => !!oldPath.value && !!newPath.value && !running.value)
 const renderData = computed(() =>
   useMock.value ? MOCK_RENDER_DATA : (result.value?.renderData ?? null),
 )
 const engineStatus = computed(() => {
   if (engineError.value) return engineError.value
-  if (!engine.value) return '引擎连接中…'
+  if (!engine.value) return t('app.engine.connecting')
   const { port, pid } = engine.value
-  return pid === null ? `引擎 :${port}（dev）` : `引擎 :${port} (pid ${pid})`
+  return pid === null
+    ? t('app.engine.dev', { port })
+    : t('app.engine.prod', { port, pid })
 })
+
+/** 同时兼容 POSIX 的 `/` 和 Windows 的 `\`。 */
+const basename = (path: string): string => path.split(/[\\/]/).pop() || path
 
 onMounted(async () => {
   try {
@@ -57,7 +67,7 @@ onMounted(async () => {
 })
 
 async function choose(which: 'old' | 'new') {
-  const label = which === 'old' ? '选择旧版文档' : '选择新版文档'
+  const label = which === 'old' ? t('app.file.pickOld') : t('app.file.pickNew')
   const path = await pickDocument(label)
   if (path) {
     if (which === 'old') oldPath.value = path
@@ -78,7 +88,7 @@ async function run() {
     })
 
     if (data.status === 'failed') {
-      error.value = data.error ?? '比对失败'
+      error.value = data.error ?? t('app.error.compareFailed')
     } else {
       result.value = data
     }
@@ -91,37 +101,52 @@ async function run() {
 </script>
 
 <template>
-  <div class="app">
-    <header>
-      <h1>PageScope</h1>
-      <span class="subtitle">PDF &amp; Image Diff</span>
-      <label v-if="FEATURE_FLAGS.DEVTOOLS" class="mock">
-        <input type="checkbox" v-model="useMock" />
-        示例数据
-      </label>
-      <span class="engine" :class="{ bad: engineError }">
-        {{ engineStatus }}
-      </span>
-    </header>
+  <el-config-provider :locale="elementLocale">
+    <div class="app">
+      <header>
+        <h1>PageScope</h1>
+        <span class="subtitle">{{ t('app.subtitle') }}</span>
+        <label v-if="FEATURE_FLAGS.DEVTOOLS" class="mock">
+          <input type="checkbox" v-model="useMock" />
+          {{ t('app.mock') }}
+        </label>
+        <span class="engine" :class="{ bad: engineError }">
+          {{ engineStatus }}
+        </span>
+        <LocaleSwitch />
+      </header>
 
-    <section class="toolbar">
-      <el-button @click="choose('old')">
-        {{ oldPath ? `旧版：${oldPath.split('/').pop()}` : '选择旧版文档' }}
-      </el-button>
-      <el-button @click="choose('new')">
-        {{ newPath ? `新版：${newPath.split('/').pop()}` : '选择新版文档' }}
-      </el-button>
-      <el-button type="primary" :disabled="!canRun" @click="run">
-        {{ running ? `比对中 ${Math.round(progress * 100)}%` : '开始比对' }}
-      </el-button>
-    </section>
+      <section class="toolbar">
+        <el-button @click="choose('old')">
+          {{
+            oldPath
+              ? t('app.file.oldSelected', { name: basename(oldPath) })
+              : t('app.file.pickOld')
+          }}
+        </el-button>
+        <el-button @click="choose('new')">
+          {{
+            newPath
+              ? t('app.file.newSelected', { name: basename(newPath) })
+              : t('app.file.pickNew')
+          }}
+        </el-button>
+        <el-button type="primary" :disabled="!canRun" @click="run">
+          {{
+            running
+              ? t('app.action.running', { percent: Math.round(progress * 100) })
+              : t('app.action.start')
+          }}
+        </el-button>
+      </section>
 
-    <p v-if="error" class="error">{{ error }}</p>
+      <p v-if="error" class="error">{{ error }}</p>
 
-    <div class="viewer">
-      <CompareView :render-data="renderData" :base-url="baseURL" />
+      <div class="viewer">
+        <CompareView :render-data="renderData" :base-url="baseURL" />
+      </div>
     </div>
-  </div>
+  </el-config-provider>
 </template>
 
 <style scoped>

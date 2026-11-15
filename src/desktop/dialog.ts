@@ -6,11 +6,19 @@
  *    Rust 一旦开始碰业务数据，服务器部署版就会缺功能，两份代码开始分叉。
  */
 import { open } from '@tauri-apps/plugin-dialog'
+import { i18n } from '@/i18n'
 
-const DOC_FILTERS = [
-  { name: '文档', extensions: ['pdf', 'png', 'jpg', 'jpeg', 'tif', 'tiff'] },
-  { name: 'PDF', extensions: ['pdf'] },
-  { name: '图片', extensions: ['png', 'jpg', 'jpeg', 'tif', 'tiff'] },
+/** 过滤器名称在打开对话框时取当前语言，不能提前固化成常量。 */
+const docFilters = () => [
+  {
+    name: i18n.global.t('dialog.filters.documents'),
+    extensions: ['pdf', 'png', 'jpg', 'jpeg', 'tif', 'tiff'],
+  },
+  { name: i18n.global.t('dialog.filters.pdf'), extensions: ['pdf'] },
+  {
+    name: i18n.global.t('dialog.filters.images'),
+    extensions: ['png', 'jpg', 'jpeg', 'tif', 'tiff'],
+  },
 ]
 
 /** 选一个文档，返回绝对路径；用户取消返回 null。 */
@@ -19,7 +27,7 @@ export async function pickDocument(title: string): Promise<string | null> {
     title,
     multiple: false,
     directory: false,
-    filters: DOC_FILTERS,
+    filters: docFilters(),
   })
   return typeof selected === 'string' ? selected : null
 }

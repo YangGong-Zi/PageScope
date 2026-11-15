@@ -68,7 +68,7 @@
         <el-input-number
           class="h-24px w-55px"
           v-model="currentPage"
-          placeholder="页码"
+          :placeholder="t('diff.pagePlaceholder')"
           @blur="goToPage(currentPage)"
           @keydown.enter="goToPage(currentPage)"
           :controls="false"
@@ -101,6 +101,7 @@
  * ⚠️ 这里的「实线」指的是虚线延伸框（solidPosition 侧），命名词义见 common/index.ts。
  */
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { throttle } from 'lodash'
 import { ArrowLeft, ArrowRight } from '@element-plus/icons-vue'
 import { DiffTypeColorMap, type MarkData, type SolidDataItem, type ViewPageData } from '../model'
@@ -138,6 +139,7 @@ const emits = defineEmits([
 ])
 
 const diffState = useDiffState()
+const { t } = useI18n()
 
 const canvasContentRef = ref<HTMLElement>()
 const canvasCollection = ref<HTMLElement | null>()

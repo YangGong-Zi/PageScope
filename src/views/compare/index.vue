@@ -3,7 +3,7 @@
     <el-empty
       v-if="!doc"
       class="w-full h-full"
-      description="还没有比对结果——选择两份文档后点「开始比对」"
+      :description="t('diff.empty')"
     />
     <div
       v-else
@@ -11,9 +11,13 @@
     >
       <div class="flex-1 h-full flex flex-col min-w-0">
         <div class="w-full h-22.5px flex items-center justify-between font-500 text-14px">
-          <span class="flex-1 text-left truncate">{{ doc.old.name || '原文档' }}</span>
+          <span class="flex-1 text-left truncate">
+            {{ doc.old.name || t('diff.oldFallback') }}
+          </span>
           <span class="w-50px shrink-0"></span>
-          <span class="flex-1 text-left truncate">{{ doc.new.name || '对比文档' }}</span>
+          <span class="flex-1 text-left truncate">
+            {{ doc.new.name || t('diff.newFallback') }}
+          </span>
         </div>
         <div class="h-full flex-1 overflow-hidden flex flex-row">
           <CanvasForDoc
@@ -81,6 +85,7 @@
  *   - 页面图片 URL 由 baseURL 拼出来（dev 下是 vite 代理的 /api）。
  */
 import { computed, nextTick, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import CanvasForDoc from './components/CanvasForDoc.vue'
 import TargetCanvas from './components/TargetCanvas.vue'
 import OverView from './components/OverView.vue'
@@ -100,6 +105,7 @@ const props = withDefaults(
 )
 
 const diffState = provideDiffState()
+const { t } = useI18n()
 
 const leftDomRef = ref()
 const rightDomRef = ref()
@@ -172,15 +178,8 @@ watch(
 
 /** 左侧内容区（虚拟容器里的图片）的总高度，TargetCanvas 的 SVG 要用它撑高 */
 const updateChildElementsHeight = (): number => {
-  const targetElement = leftDomRef.value?.$el?.firstChild?.firstChild as HTMLElement | undefined
-  if (!targetElement) return 0
-  let total = 0
-  Array.from(targetElement.children).forEach((child) => {
-    const el = child as HTMLElement
-    const marginBottom = parseFloat(getComputedStyle(el).marginBottom) || 0
-    total += el.offsetHeight + marginBottom
-  })
-  return total
+  const collection = leftDomRef.value?.$el?.firstChild?.firstChild as HTMLElement | undefined
+  return collection?.offsetHeight ?? 0    // 它的 height 就是 vs.totalHeight
 }
 
 const getLeftSolidDataArray = (val: SolidDataItem[]) => {
