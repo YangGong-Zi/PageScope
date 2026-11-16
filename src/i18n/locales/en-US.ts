@@ -17,14 +17,21 @@ export default {
     file: {
       pickOld: 'Choose the old document',
       pickNew: 'Choose the new document',
-      oldSelected: 'Old: {name}',
-      newSelected: 'New: {name}',
+      oldLabel: 'Old',
+      newLabel: 'New',
+      pickShort: 'Choose document',
+      clear: 'Clear',
     },
     action: {
       start: 'Start comparison',
       running: 'Comparing {percent}%',
+      swap: 'Swap documents',
     },
-    mock: 'Sample data',
+    menu: {
+      label: 'More actions',
+      clear: 'Clear selection',
+      sampleData: 'Sample data',
+    },
     error: {
       compareFailed: 'Comparison failed',
     },

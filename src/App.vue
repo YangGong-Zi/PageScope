@@ -8,7 +8,7 @@
  * ⚠️ 边界铁律：这里走的是 HTTP 业务通道（src/api/）+ 桌面能力通道（src/desktop/）。
  *    Rust 只负责弹对话框返回路径，读文件、算差异一律在 Python 侧。
  */
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import CompareView from '@/views/compare/index.vue'
 import { MOCK_RENDER_DATA } from '@/views/compare/mock'
@@ -18,8 +18,7 @@ import { pickDocument } from '@/desktop'
 import { DEV_PORT, engineInfo } from '@/desktop/engine'
 import { errorMessage } from '@/utils/error'
 import { elementLocale } from '@/i18n'
-import LocaleSwitch from '@/components/LocaleSwitch.vue'
-import { FEATURE_FLAGS } from '@common/feature-flags'
+import AppTopBar from '@/components/AppTopBar.vue'
 
 /** pid 只有 prod（Rust 拉起 sidecar）才有，dev 下拿不到。 */
 const engine = ref<{ port: number; pid: number | null } | null>(null)
@@ -38,7 +37,6 @@ const useMock = ref(false)
 
 const { t } = useI18n()
 
-const canRun = computed(() => !!oldPath.value && !!newPath.value && !running.value)
 const renderData = computed(() =>
   useMock.value ? MOCK_RENDER_DATA : (result.value?.renderData ?? null),
 )
@@ -50,9 +48,16 @@ const engineStatus = computed(() => {
     ? t('app.engine.dev', { port })
     : t('app.engine.prod', { port, pid })
 })
+const engineState = computed(() => {
+  if (engineError.value) return 'bad'
+  return engine.value ? 'ok' : 'pending'
+})
 
-/** 同时兼容 POSIX 的 `/` 和 Windows 的 `\`。 */
-const basename = (path: string): string => path.split(/[\\/]/).pop() || path
+// 输入变了，旧结果就过期了——不清掉会让用户误以为新文件已经比对过。
+watch([oldPath, newPath], () => {
+  result.value = null
+  error.value = ''
+})
 
 onMounted(async () => {
   try {
@@ -73,6 +78,27 @@ async function choose(which: 'old' | 'new') {
     if (which === 'old') oldPath.value = path
     else newPath.value = path
   }
+}
+
+const swap = () => {
+  if (!oldPath.value || !newPath.value) return
+  const previousOld = oldPath.value
+  oldPath.value = newPath.value
+  newPath.value = previousOld
+}
+
+const clearSide = (side: 'old' | 'new') => {
+  if (side === 'old') oldPath.value = ''
+  else newPath.value = ''
+}
+
+const clearSelection = () => {
+  oldPath.value = ''
+  newPath.value = ''
+}
+
+const toggleMock = () => {
+  useMock.value = !useMock.value
 }
 
 async function run() {
@@ -103,42 +129,21 @@ async function run() {
 <template>
   <el-config-provider :locale="elementLocale">
     <div class="app">
-      <header>
-        <h1>PageScope</h1>
-        <span class="subtitle">{{ t('app.subtitle') }}</span>
-        <label v-if="FEATURE_FLAGS.DEVTOOLS" class="mock">
-          <input type="checkbox" v-model="useMock" />
-          {{ t('app.mock') }}
-        </label>
-        <span class="engine" :class="{ bad: engineError }">
-          {{ engineStatus }}
-        </span>
-        <LocaleSwitch />
-      </header>
-
-      <section class="toolbar">
-        <el-button @click="choose('old')">
-          {{
-            oldPath
-              ? t('app.file.oldSelected', { name: basename(oldPath) })
-              : t('app.file.pickOld')
-          }}
-        </el-button>
-        <el-button @click="choose('new')">
-          {{
-            newPath
-              ? t('app.file.newSelected', { name: basename(newPath) })
-              : t('app.file.pickNew')
-          }}
-        </el-button>
-        <el-button type="primary" :disabled="!canRun" @click="run">
-          {{
-            running
-              ? t('app.action.running', { percent: Math.round(progress * 100) })
-              : t('app.action.start')
-          }}
-        </el-button>
-      </section>
+      <AppTopBar
+        :old-path="oldPath"
+        :new-path="newPath"
+        :running="running"
+        :progress="progress"
+        :use-mock="useMock"
+        :engine-status="engineStatus"
+        :engine-state="engineState"
+        @pick="choose"
+        @clear="clearSide"
+        @swap="swap"
+        @clear-all="clearSelection"
+        @toggle-mock="toggleMock"
+        @run="run"
+      />
 
       <p v-if="error" class="error">{{ error }}</p>
 
@@ -156,48 +161,6 @@ async function run() {
   height: 100%;
   font-family: system-ui, -apple-system, 'PingFang SC', sans-serif;
   color: #1f2937;
-}
-
-header {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  padding: 12px 20px 0;
-}
-
-h1 {
-  margin: 0;
-  font-size: 20px;
-}
-
-.subtitle {
-  color: #6b7280;
-  font-size: 13px;
-}
-
-.mock {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: #6b7280;
-  cursor: pointer;
-}
-
-.engine {
-  margin-left: auto;
-  font-size: 12px;
-  color: #10b981;
-}
-
-.engine.bad {
-  color: #ef4444;
-}
-
-.toolbar {
-  display: flex;
-  align-items: center;
-  padding: 12px 20px;
 }
 
 .error {

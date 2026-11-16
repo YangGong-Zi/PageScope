@@ -15,14 +15,21 @@ const messages = {
     file: {
       pickOld: '选择旧版文档',
       pickNew: '选择新版文档',
-      oldSelected: '旧版：{name}',
-      newSelected: '新版：{name}',
+      oldLabel: '旧版',
+      newLabel: '新版',
+      pickShort: '选择文档',
+      clear: '清除',
     },
     action: {
       start: '开始比对',
       running: '比对中 {percent}%',
+      swap: '交换文档',
     },
-    mock: '示例数据',
+    menu: {
+      label: '更多操作',
+      clear: '清空选择',
+      sampleData: '示例数据',
+    },
     error: {
       compareFailed: '比对失败',
     },
