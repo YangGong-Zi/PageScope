@@ -143,16 +143,17 @@ const goPageAndActiveItem = (row: OverviewRow) => {
 </script>
 
 <style lang="scss" scoped>
+/* 纯色底：与 DiffTypeColor 的色相一致，50 级明度保证正文可读。 */
 .modified_bg {
-  background-image: linear-gradient(180deg, rgba(250, 208, 0, 0.15), rgba(250, 208, 0, 0) 41%);
+  background-color: #fffbeb; /* amber-50 */
 }
 .deleted_bg {
-  background-image: linear-gradient(180deg, rgba(255, 0, 0, 0.15), rgba(255, 0, 0, 0) 41%);
+  background-color: #fef2f2; /* red-50 */
 }
 .added_bg {
-  background-image: linear-gradient(180deg, rgba(0, 255, 0, 0.15), rgba(0, 255, 0, 0) 41%);
+  background-color: #f0fdf4; /* green-50 */
 }
 .reference_bg {
-  background-image: linear-gradient(180deg, rgb(99, 102, 241, 0.15), rgba(0, 0, 0, 0) 41%);
+  background-color: #eef2ff; /* indigo-50 */
 }
 </style>

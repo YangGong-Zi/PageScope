@@ -61,7 +61,8 @@
 
     <div
       v-if="props.showPageControl"
-      class="absolute top-8 left-8 z-10 flex items-center bg-white shadow-lg rounded-md border border-gray-200 p-4 gap-4"
+      class="absolute top-8 z-10 flex items-center bg-white shadow-lg rounded-md border border-gray-200 p-4 gap-4"
+      :class="pageControlSide === 'right' ? 'right-8' : 'left-8'"
     >
       <div class="flex items-center gap-2">
         <el-button size="small" :icon="ArrowLeft" @click="prevPage" :disabled="currentPage <= 1"></el-button>
@@ -120,6 +121,8 @@ const props = withDefaults(
     pages: ViewPageData[]
     markDomList?: MarkData[]
     solidPosition?: 'left' | 'right'
+    /** 翻页控件停靠位置；不传时按 solidPosition 决定（右侧文档默认右上角）。 */
+    pageControlPosition?: 'left' | 'right'
     showPageControl?: boolean
     totalPageCount?: number
   }>(),
@@ -150,6 +153,11 @@ const selectedDomSolidArray = ref<SolidDataItem[]>()
 const AspectRatio = ref(1)
 const currentPage = ref(1)
 const totalPage = computed(() => props.totalPageCount)
+
+/** 翻页控件的停靠侧：显式配置优先，否则跟随文档所在侧。 */
+const pageControlSide = computed(
+  () => props.pageControlPosition ?? (props.solidPosition === 'right' ? 'right' : 'left'),
+)
 
 const imageAspectRatio = ref(1)
 const originalPageHeight = computed(() => props.pages[0]?.height ?? 0)
