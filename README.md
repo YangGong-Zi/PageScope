@@ -103,7 +103,9 @@ pnpm validate:contract    # CI 用：检查生成结果和提交版本是否一�
 
 ## 已知待办
 
-- [ ] 安装 Rust 工具链（`rustup`）
 - [ ] `tauri.conf.json` 里的 `identifier` 目前是占位符，**签名分发前必须改成公司真实域名**
 - [ ] 模型下载/离线导入
 - [ ] macOS 签名公证 / Windows 代码签名
+- [ ] 实现多种文件的识别
+- [ ] 实现历史对比记录和清除历史记录
+- [ ] 设计一个 logo
