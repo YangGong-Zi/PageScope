@@ -73,4 +73,10 @@ export default {
     zhCN: '简体中文',
     enUS: 'English',
   },
+  theme: {
+    label: 'Theme',
+    system: 'Follow system',
+    light: 'Light',
+    dark: 'Dark',
+  },
 } satisfies MessageSchema

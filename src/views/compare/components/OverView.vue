@@ -1,9 +1,9 @@
 <template>
-  <div class="w-280px h-[calc(100%-22.5px)] px-10px flex flex-col bg-#FFF rounded-12px shadow-xl">
+  <div class="w-280px h-[calc(100%-22.5px)] px-10px flex flex-col bg-[var(--app-surface)] rounded-12px shadow-xl">
     <div class="w-full">
       <h4>{{ t('diff.overview.title') }}</h4>
     </div>
-    <div class="w-full rounded-12px p-15px flex gap-20px justify-center bg-#f5f7fbcc text-14px">
+    <div class="w-full rounded-12px p-15px flex gap-20px justify-center bg-[var(--app-surface-subtle)] text-14px">
       <span class="font-500">
         {{ t('diff.overview.total', summaryData?.totalDiffs ?? 0) }}
       </span>
@@ -32,7 +32,7 @@
           :style="{
             border: isActive(row.pairId)
               ? `1px solid ${DiffTypeColorMap[row.diffType]}`
-              : '1px solid #f2f2f4',
+              : '1px solid var(--app-overview-border)',
           }"
           v-for="(row, index) in rows"
           :key="index"
@@ -145,15 +145,15 @@ const goPageAndActiveItem = (row: OverviewRow) => {
 <style lang="scss" scoped>
 /* 纯色底：与 DiffTypeColor 的色相一致，50 级明度保证正文可读。 */
 .modified_bg {
-  background-color: #fffbeb; /* amber-50 */
+  background-color: var(--diff-modified-bg);
 }
 .deleted_bg {
-  background-color: #fef2f2; /* red-50 */
+  background-color: var(--diff-removed-bg);
 }
 .added_bg {
-  background-color: #f0fdf4; /* green-50 */
+  background-color: var(--diff-added-bg);
 }
 .reference_bg {
-  background-color: #eef2ff; /* indigo-50 */
+  background-color: var(--diff-reference-bg);
 }
 </style>

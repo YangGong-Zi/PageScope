@@ -41,28 +41,28 @@
           :key="index"
         >
           <div class="cursor-pointer" @click="activeRenderLine(index as number)">
-            <div v-if="item.type === 'added'" class="rounded-6px p-2px bg-[#e1f3d8]">
+            <div v-if="item.type === 'added'" class="rounded-6px p-2px bg-[var(--diff-added-badge)]">
               <Icon
                 icon-class="icon-append"
                 class="w-18px h-18px"
                 :color="DiffTypeColorMap[item.type as DiffType]"
               />
             </div>
-            <div v-if="item.type === 'removed'" class="rounded-6px p-2px bg-[#fbe2e5]">
+            <div v-if="item.type === 'removed'" class="rounded-6px p-2px bg-[var(--diff-removed-badge)]">
               <Icon
                 icon-class="icon-delete"
                 class="w-18px h-18px"
                 :color="DiffTypeColorMap[item.type as DiffType]"
               />
             </div>
-            <div v-if="item.type === 'modified'" class="rounded-6px p-2px bg-[#faecd8]">
+            <div v-if="item.type === 'modified'" class="rounded-6px p-2px bg-[var(--diff-modified-badge)]">
               <Icon
                 icon-class="icon-icon-redact"
                 class="w-18px h-18px"
                 :color="DiffTypeColorMap[item.type as DiffType]"
               />
             </div>
-            <div v-if="item.type === 'reference'" class="rounded-6px p-2px bg-[#6366f126]">
+            <div v-if="item.type === 'reference'" class="rounded-6px p-2px bg-[var(--diff-reference-badge)]">
               <Icon
                 icon-class="icon-icn-yuanxinxi"
                 class="w-18px h-18px"

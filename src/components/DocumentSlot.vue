@@ -71,20 +71,20 @@ const name = computed(() => (props.path ? basename(props.path) : props.placehold
   max-width: 420px;
   min-height: 44px;
   padding: 0 6px 0 10px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--app-border);
   border-radius: 8px;
-  background: #fff;
+  background: var(--app-surface);
   transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
 }
 
 .doc-slot:hover,
 .doc-slot:focus-within {
-  border-color: #c7d2fe;
+  border-color: var(--app-border-strong);
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.08);
 }
 
 .doc-slot--filled {
-  background: #f8faff;
+  background: var(--app-surface-subtle);
 }
 
 .doc-slot--disabled {
@@ -114,11 +114,11 @@ const name = computed(() => (props.path ? basename(props.path) : props.placehold
 .doc-slot__icon {
   flex-shrink: 0;
   font-size: 16px;
-  color: #6366f1;
+  color: var(--app-accent);
 }
 
 .doc-slot:not(.doc-slot--filled) .doc-slot__icon {
-  color: #9ca3af;
+  color: var(--app-text-faint);
 }
 
 .doc-slot__text {
@@ -131,19 +131,19 @@ const name = computed(() => (props.path ? basename(props.path) : props.placehold
 
 .doc-slot__label {
   font-size: 11px;
-  color: #9ca3af;
+  color: var(--app-text-faint);
 }
 
 .doc-slot__name {
   overflow: hidden;
   font-size: 13px;
-  color: #1f2937;
+  color: var(--app-text);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .doc-slot:not(.doc-slot--filled) .doc-slot__name {
-  color: #6b7280;
+  color: var(--app-text-muted);
 }
 
 .doc-slot__clear {
@@ -157,7 +157,7 @@ const name = computed(() => (props.path ? basename(props.path) : props.placehold
   border: 0;
   border-radius: 5px;
   background: transparent;
-  color: #9ca3af;
+  color: var(--app-text-faint);
   cursor: pointer;
   opacity: 0;
   transition: opacity 0.15s, background-color 0.15s, color 0.15s;
@@ -169,8 +169,8 @@ const name = computed(() => (props.path ? basename(props.path) : props.placehold
 }
 
 .doc-slot__clear:hover:not(:disabled) {
-  background: #eef2ff;
-  color: #4f46e5;
+  background: var(--app-accent-soft);
+  color: var(--app-accent);
 }
 
 .doc-slot__clear:disabled {

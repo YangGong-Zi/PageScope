@@ -1,3 +1,72 @@
+/**
+ * 全局样式与主题变量。
+ *
+ * 浅色是默认值，深色只覆盖变量；组件里一律用 var(--app-*) / var(--diff-*)，
+ * 不要直接写死颜色，否则切到深色时会出现白底白字。
+ * Element Plus 自己的暗色变量由 theme-chalk/dark/css-vars.css 在 html.dark 下接管。
+ */
+:root {
+  color-scheme: light;
+
+  --app-bg: #fff;
+  --app-surface: #fff;
+  --app-surface-subtle: #f8faff;
+  --app-canvas: #f3f4f6;
+  --app-page: #f9fbff;
+  --app-border: #e5e7eb;
+  --app-border-strong: #c7d2fe;
+  --app-text: #1f2937;
+  --app-text-muted: #6b7280;
+  --app-text-faint: #9ca3af;
+  --app-accent: #6366f1;
+  --app-accent-soft: #eef2ff;
+  --app-overview-border: #f2f2f4;
+
+  --app-error-bg: #fef2f2;
+  --app-error-border: #fecaca;
+  --app-error-text: #b91c1c;
+
+  --diff-added-bg: #f0fdf4;
+  --diff-modified-bg: #fffbeb;
+  --diff-removed-bg: #fef2f2;
+  --diff-reference-bg: #eef2ff;
+  --diff-added-badge: #e1f3d8;
+  --diff-modified-badge: #faecd8;
+  --diff-removed-badge: #fbe2e5;
+  --diff-reference-badge: #6366f126;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  --app-bg: #14171c;
+  --app-surface: #1c2128;
+  --app-surface-subtle: #232830;
+  --app-canvas: #101317;
+  --app-page: #232830;
+  --app-border: #333a45;
+  --app-border-strong: #4c5685;
+  --app-text: #e5e7eb;
+  --app-text-muted: #9ca3af;
+  --app-text-faint: #6b7280;
+  --app-accent: #818cf8;
+  --app-accent-soft: #2a3050;
+  --app-overview-border: #2c323b;
+
+  --app-error-bg: #2b1719;
+  --app-error-border: #5f2b31;
+  --app-error-text: #fca5a5;
+
+  --diff-added-bg: #13261b;
+  --diff-modified-bg: #2a2212;
+  --diff-removed-bg: #2b1719;
+  --diff-reference-bg: #1e2140;
+  --diff-added-badge: #1f3d2b;
+  --diff-modified-badge: #43381f;
+  --diff-removed-badge: #432328;
+  --diff-reference-badge: #6366f133;
+}
+
 *,
 *::before,
 *::after {
@@ -14,7 +83,8 @@ body {
   margin: 0;
   /* Tauri 里禁掉整页回弹，滚动手感更像原生应用 */
   overscroll-behavior: none;
-  background: #fff;
+  background: var(--app-bg);
+  color: var(--app-text);
 }
 
 /* 桌面应用里文本默认不可选，只有内容区放开 */

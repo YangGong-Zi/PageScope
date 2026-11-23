@@ -160,16 +160,16 @@ async function run() {
   flex-direction: column;
   height: 100%;
   font-family: system-ui, -apple-system, 'PingFang SC', sans-serif;
-  color: #1f2937;
+  color: var(--app-text);
 }
 
 .error {
   margin: 0 20px 12px;
   padding: 10px 12px;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
+  background: var(--app-error-bg);
+  border: 1px solid var(--app-error-border);
   border-radius: 6px;
-  color: #b91c1c;
+  color: var(--app-error-text);
   font-size: 13px;
 }
 

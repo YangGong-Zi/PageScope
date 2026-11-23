@@ -12,6 +12,7 @@
             :aria-label="engineStatus"
           />
         </el-tooltip>
+        <ThemeSwitch />
         <LocaleSwitch />
         <el-dropdown trigger="click" @command="onMenuCommand">
           <el-button
@@ -98,7 +99,7 @@
 
 <script setup lang="ts">
 /**
- * 应用顶栏 —— 品牌、引擎状态、语言切换、更多操作，以及文档选择工具栏。
+ * 应用顶栏 —— 品牌、引擎状态、主题/语言切换、更多操作，以及文档选择工具栏。
  *
  * 只负责展示和发事件；文件路径、比对状态仍由 App.vue 持有。
  */
@@ -107,6 +108,7 @@ import { useI18n } from 'vue-i18n'
 import { Check, MoreFilled, Switch as SwitchIcon } from '@element-plus/icons-vue'
 import DocumentSlot from '@/components/DocumentSlot.vue'
 import LocaleSwitch from '@/components/LocaleSwitch.vue'
+import ThemeSwitch from '@/components/ThemeSwitch.vue'
 import { FEATURE_FLAGS } from '@common/feature-flags'
 
 const props = defineProps<{
@@ -161,7 +163,7 @@ h1 {
 }
 
 .subtitle {
-  color: #6b7280;
+  color: var(--app-text-muted);
   font-size: 13px;
 }
 

@@ -61,7 +61,7 @@
 
     <div
       v-if="props.showPageControl"
-      class="absolute top-8 z-10 flex items-center bg-white shadow-lg rounded-md border border-gray-200 p-4 gap-4"
+      class="absolute top-8 z-10 flex items-center bg-[var(--app-surface)] shadow-lg rounded-md border border-[var(--app-border)] p-4 gap-4"
       :class="pageControlSide === 'right' ? 'right-8' : 'left-8'"
     >
       <div class="flex items-center gap-2">

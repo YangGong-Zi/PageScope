@@ -3,12 +3,16 @@ import ElementPlus from 'element-plus'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 
 import 'element-plus/dist/index.css'
+// Element Plus 的暗色变量挂在 html.dark 上，由 src/theme.ts 负责加/去这个类
+import 'element-plus/theme-chalk/dark/css-vars.css'
 import 'uno.css'
 import 'virtual:svg-icons-register'
 
 import App from './App.vue'
 import Icon from './components/Icon/index.vue'
 import { i18n } from './i18n'
+// 模块加载时立即套用主题，避免首屏先闪一下浅色
+import './theme'
 import './styles.css'
 
 const app = createApp(App)

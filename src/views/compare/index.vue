@@ -7,7 +7,7 @@
     />
     <div
       v-else
-      class="diff_docs relative w-full h-full bg-gray-100 overflow-hidden flex flex-row justify-start items-end gap-12px p-10px"
+      class="diff_docs relative w-full h-full bg-[var(--app-canvas)] overflow-hidden flex flex-row justify-start items-end gap-12px p-10px"
     >
       <div class="flex-1 h-full flex flex-col min-w-0">
         <div class="w-full h-22.5px flex items-center justify-between font-500 text-14px">
@@ -33,8 +33,8 @@
             @close-loading="closeLoading"
             @open-loading="openLoading"
             v-loading="pageLoadingLeft"
-            element-loading-background="rgba(255, 255, 255, 1)"
-            class="shadow-xl rounded-12px bg-#f9fbff min-w-0 overflow-hidden"
+            element-loading-background="var(--app-page)"
+            class="shadow-xl rounded-12px bg-[var(--app-page)] min-w-0 overflow-hidden"
           ></CanvasForDoc>
           <TargetCanvas
             ref="TargetCanvasRef"
@@ -59,8 +59,8 @@
             @close-loading="closeLoading"
             @open-loading="openLoading"
             v-loading="pageLoadingRight"
-            element-loading-background="rgba(255, 255, 255, 1)"
-            class="shadow-xl rounded-12px bg-#f9fbff min-w-0 overflow-hidden"
+            element-loading-background="var(--app-page)"
+            class="shadow-xl rounded-12px bg-[var(--app-page)] min-w-0 overflow-hidden"
           ></CanvasForDoc>
         </div>
       </div>
