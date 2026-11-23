@@ -33,13 +33,19 @@ const systemPrefersDark =
 
 const mode = ref<ThemeMode>(readStoredMode())
 
+/**
+ * `matchMedia().matches` 只是个普通属性，不是响应式源。
+ * 用 ref 镜像一份并在 change 时更新，`resolvedTheme` 才能真正跟着系统变。
+ */
+const systemDark = ref(systemPrefersDark?.matches ?? false)
+
 /** 用户的选择（可能是 system）。 */
 export const themeMode = computed(() => mode.value)
 
 /** 实际生效的明暗值。 */
 export const resolvedTheme = computed<ResolvedTheme>(() => {
   if (mode.value !== 'system') return mode.value
-  return systemPrefersDark?.matches ? 'dark' : 'light'
+  return systemDark.value ? 'dark' : 'light'
 })
 
 function applyTheme(): void {
@@ -59,7 +65,9 @@ export function setThemeMode(next: ThemeMode): void {
 }
 
 // system 模式下，系统切换深浅色时界面要跟着变。
-systemPrefersDark?.addEventListener('change', () => {
+// 无论当前是不是 system 都更新镜像值，切回 system 时才能拿到最新的系统偏好。
+systemPrefersDark?.addEventListener('change', (event) => {
+  systemDark.value = event.matches
   if (mode.value === 'system') applyTheme()
 })
 
