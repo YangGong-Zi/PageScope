@@ -11,6 +11,7 @@
  */
 import { computed, ref } from 'vue'
 import { isTauri } from '@tauri-apps/api/core'
+import { emit, listen } from '@tauri-apps/api/event'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 
 export const THEME_MODES = ['system', 'light', 'dark'] as const
@@ -18,6 +19,7 @@ export type ThemeMode = (typeof THEME_MODES)[number]
 export type ResolvedTheme = 'light' | 'dark'
 
 const STORAGE_KEY = 'pagescope.theme'
+const THEME_EVENT = 'pagescope:theme'
 
 const isThemeMode = (value: string | null | undefined): value is ThemeMode =>
   value === 'system' || value === 'light' || value === 'dark'
@@ -85,6 +87,20 @@ export function setThemeMode(next: ThemeMode): void {
     window.localStorage.setItem(STORAGE_KEY, next)
   }
   applyTheme()
+
+  // 主窗口和设置窗口是两个独立 webview，靠事件让另一边立即跟随。
+  if (isTauri()) void emit(THEME_EVENT, next)
+}
+
+if (isTauri()) {
+  void listen<ThemeMode>(THEME_EVENT, (event) => {
+    if (!isThemeMode(event.payload)) return
+    mode.value = event.payload
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(STORAGE_KEY, event.payload)
+    }
+    applyTheme()
+  })
 }
 
 // system 模式下，系统切换深浅色时界面要跟着变。

@@ -1,20 +1,14 @@
 <template>
-  <el-dialog
-    v-model="visible"
-    :title="t('settings.title')"
-    width="440px"
-    align-center
-    class="settings-dialog"
-  >
-    <div class="settings">
-      <div class="settings__row">
-        <div class="settings__label">
-          <span class="settings__label-text">{{ t('theme.label') }}</span>
-          <span class="settings__hint">{{ t('settings.themeHint') }}</span>
+  <el-config-provider :locale="elementLocale">
+    <main class="settings-page">
+      <section class="setting-row">
+        <div class="setting-row__label">
+          <span class="setting-row__title">{{ t('theme.label') }}</span>
+          <span class="setting-row__hint">{{ t('settings.themeHint') }}</span>
         </div>
         <el-radio-group
           :model-value="themeMode"
-          class="settings__control"
+          class="setting-row__control"
           @change="onThemeChange"
         >
           <el-radio-button
@@ -26,16 +20,16 @@
             <span>{{ t(item.labelKey) }}</span>
           </el-radio-button>
         </el-radio-group>
-      </div>
+      </section>
 
-      <div class="settings__row">
-        <div class="settings__label">
-          <span class="settings__label-text">{{ t('locale.label') }}</span>
-          <span class="settings__hint">{{ t('settings.localeHint') }}</span>
+      <section class="setting-row">
+        <div class="setting-row__label">
+          <span class="setting-row__title">{{ t('locale.label') }}</span>
+          <span class="setting-row__hint">{{ t('settings.localeHint') }}</span>
         </div>
         <el-radio-group
           :model-value="locale"
-          class="settings__control"
+          class="setting-row__control"
           @change="onLocaleChange"
         >
           <el-radio-button
@@ -46,37 +40,23 @@
             {{ t(item.labelKey) }}
           </el-radio-button>
         </el-radio-group>
-      </div>
-    </div>
-
-    <template #footer>
-      <div class="settings__footer">
-        <span class="settings__shortcut">
-          {{ t('settings.shortcutHint', { keys: settingsShortcutLabel }) }}
-        </span>
-        <el-button type="primary" @click="visible = false">
-          {{ t('settings.done') }}
-        </el-button>
-      </div>
-    </template>
-  </el-dialog>
+      </section>
+    </main>
+  </el-config-provider>
 </template>
 
 <script setup lang="ts">
 /**
- * 设置弹窗 —— 主题与语言。
+ * 设置窗口 —— 独立 WebviewWindow（label: settings）。
  *
- * 两个设置都即时生效并写入 localStorage（见 theme.ts / i18n/index.ts），
- * 弹窗只负责选择，不需要「保存」按钮。
+ * 与主窗口共享 localStorage 和主题/i18n 状态：
+ * 改动会通过 Tauri 事件广播到其他窗口，立即生效。
  */
 import type { Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Monitor, Moon, Sunny } from '@element-plus/icons-vue'
 import { setThemeMode, themeMode, type ThemeMode } from '@/theme'
-import { SUPPORTED_LOCALES, setLocale, type Locale } from '@/i18n'
-import { settingsShortcutLabel } from '@/utils/platform'
-
-const visible = defineModel<boolean>({ default: false })
+import { SUPPORTED_LOCALES, elementLocale, setLocale, type Locale } from '@/i18n'
 
 const { t, locale } = useI18n()
 
@@ -107,57 +87,56 @@ const onLocaleChange = (value: RadioValue) => {
 </script>
 
 <style scoped>
-.settings {
+.settings-page {
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  padding: 4px 0;
+  gap: 24px;
+  min-height: 100%;
+  padding: 28px;
+  box-sizing: border-box;
+  color: var(--app-text);
+  font-family: system-ui, -apple-system, 'PingFang SC', sans-serif;
 }
 
-.settings__row {
+.setting-row {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: flex-start;
   gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--app-border);
 }
 
-.settings__label {
+.setting-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.setting-row__label {
   display: flex;
   flex-direction: column;
   gap: 3px;
   min-width: 0;
 }
 
-.settings__label-text {
-  color: var(--app-text);
+.setting-row__title {
   font-size: 14px;
 }
 
-.settings__hint {
+.setting-row__hint {
   color: var(--app-text-muted);
   font-size: 12px;
   line-height: 1.4;
 }
 
-.settings__control {
+.setting-row__control {
   flex-shrink: 0;
+  margin-left: auto;
 }
 
-.settings__control :deep(.el-radio-button__inner) {
+.setting-row__control :deep(.el-radio-button__inner) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-
-.settings__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.settings__shortcut {
-  color: var(--app-text-faint);
-  font-size: 12px;
-  letter-spacing: 0.08em;
 }
 </style>

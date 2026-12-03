@@ -8,3 +8,4 @@
  */
 export { getApiPort, engineInfo, type EngineInfo } from './engine'
 export { pickDocument } from './dialog'
+export { openSettingsWindow } from './settings'

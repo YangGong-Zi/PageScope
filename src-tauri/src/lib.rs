@@ -30,6 +30,7 @@ pub fn run() {
             commands::engine::get_api_port,
             commands::engine::engine_info,
             commands::system::app_version,
+            commands::window::open_settings_window,
         ])
         .setup(|app| {
             // dev 模式不 spawn——Python 由 `pnpm py:dev` 单独跑，改代码能热重载。
