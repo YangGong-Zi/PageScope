@@ -1,8 +1,7 @@
 <template>
   <div class="top-bar">
-    <header>
-      <h1>PageScope</h1>
-      <span class="subtitle">{{ t('app.subtitle') }}</span>
+    <!-- 顶栏空白处也可拖动窗口；按钮等可交互元素会自动排除 -->
+    <header data-tauri-drag-region="deep">
       <div class="header-actions">
         <el-tooltip :content="engineStatus" placement="bottom">
           <span
@@ -108,7 +107,7 @@
 
 <script setup lang="ts">
 /**
- * 应用顶栏 —— 品牌、引擎状态、主题/语言切换、更多操作，以及文档选择工具栏。
+ * 应用顶栏 —— 引擎状态、设置入口、更多操作，以及文档选择工具栏。
  *
  * 只负责展示和发事件；文件路径、比对状态仍由 App.vue 持有。
  */
@@ -166,16 +165,6 @@ header {
   align-items: center;
   gap: 10px;
   padding: 12px 20px 0;
-}
-
-h1 {
-  margin: 0;
-  font-size: 20px;
-}
-
-.subtitle {
-  color: var(--app-text-muted);
-  font-size: 13px;
 }
 
 .header-actions {

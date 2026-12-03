@@ -10,6 +10,8 @@
  * 组件内用 `themeMode` / `resolvedTheme`；切换用 `setThemeMode`。
  */
 import { computed, ref } from 'vue'
+import { isTauri } from '@tauri-apps/api/core'
+import { getCurrentWindow } from '@tauri-apps/api/window'
 
 export const THEME_MODES = ['system', 'light', 'dark'] as const
 export type ThemeMode = (typeof THEME_MODES)[number]
@@ -48,12 +50,33 @@ export const resolvedTheme = computed<ResolvedTheme>(() => {
   return systemDark.value ? 'dark' : 'light'
 })
 
+/** 与 styles.css 里的 --app-bg 保持一致。 */
+const WINDOW_BACKGROUND: Record<ResolvedTheme, string> = {
+  light: '#ffffff',
+  dark: '#14171c',
+}
+
+/**
+ * 透明标题栏透出的是窗口背景色，跟随应用主题同步，
+ * 避免手动切换明暗后标题栏和页面底色对不上。
+ */
+function syncWindowBackground(resolved: ResolvedTheme): void {
+  if (!isTauri()) return
+
+  getCurrentWindow()
+    .setBackgroundColor(WINDOW_BACKGROUND[resolved])
+    .catch(() => {
+      // 权限缺失或平台不支持时忽略，页面本身不受影响
+    })
+}
+
 function applyTheme(): void {
   if (typeof document === 'undefined') return
 
   const resolved = resolvedTheme.value
   document.documentElement.classList.toggle('dark', resolved === 'dark')
   document.documentElement.style.colorScheme = resolved
+  syncWindowBackground(resolved)
 }
 
 export function setThemeMode(next: ThemeMode): void {
