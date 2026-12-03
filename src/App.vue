@@ -8,7 +8,7 @@
  * ⚠️ 边界铁律：这里走的是 HTTP 业务通道（src/api/）+ 桌面能力通道（src/desktop/）。
  *    Rust 只负责弹对话框返回路径，读文件、算差异一律在 Python 侧。
  */
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import CompareView from '@/views/compare/index.vue'
 import { MOCK_RENDER_DATA } from '@/views/compare/mock'
@@ -19,6 +19,7 @@ import { DEV_PORT, engineInfo } from '@/desktop/engine'
 import { errorMessage } from '@/utils/error'
 import { elementLocale } from '@/i18n'
 import AppTopBar from '@/components/AppTopBar.vue'
+import SettingsDialog from '@/components/SettingsDialog.vue'
 
 /** pid 只有 prod（Rust 拉起 sidecar）才有，dev 下拿不到。 */
 const engine = ref<{ port: number; pid: number | null } | null>(null)
@@ -34,6 +35,25 @@ const baseURL = ref('')
 
 /** 开发模式下的示例数据开关：diff 引擎还没接，用它验证视图层 */
 const useMock = ref(false)
+
+/** 设置弹窗由顶栏齿轮按钮和 Cmd/Ctrl + , 共同触发。 */
+const settingsVisible = ref(false)
+
+function onGlobalKeydown(event: KeyboardEvent) {
+  if (!(event.metaKey || event.ctrlKey)) return
+  if (event.altKey || event.shiftKey || event.key !== ',') return
+
+  event.preventDefault()
+  settingsVisible.value = true
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onGlobalKeydown)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', onGlobalKeydown)
+})
 
 const { t } = useI18n()
 
@@ -142,6 +162,7 @@ async function run() {
         @swap="swap"
         @clear-all="clearSelection"
         @toggle-mock="toggleMock"
+        @open-settings="settingsVisible = true"
         @run="run"
       />
 
@@ -150,6 +171,8 @@ async function run() {
       <div class="viewer">
         <CompareView :render-data="renderData" :base-url="baseURL" />
       </div>
+
+      <SettingsDialog v-model="settingsVisible" />
     </div>
   </el-config-provider>
 </template>

@@ -12,8 +12,17 @@
             :aria-label="engineStatus"
           />
         </el-tooltip>
-        <ThemeSwitch />
-        <LocaleSwitch />
+        <el-tooltip :content="settingsTooltip" placement="bottom">
+          <el-button
+            text
+            circle
+            size="small"
+            :aria-label="t('settings.open')"
+            @click="emit('open-settings')"
+          >
+            <el-icon><Setting /></el-icon>
+          </el-button>
+        </el-tooltip>
         <el-dropdown trigger="click" @command="onMenuCommand">
           <el-button
             text
@@ -105,11 +114,10 @@
  */
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Check, MoreFilled, Switch as SwitchIcon } from '@element-plus/icons-vue'
+import { Check, MoreFilled, Setting, Switch as SwitchIcon } from '@element-plus/icons-vue'
 import DocumentSlot from '@/components/DocumentSlot.vue'
-import LocaleSwitch from '@/components/LocaleSwitch.vue'
-import ThemeSwitch from '@/components/ThemeSwitch.vue'
 import { FEATURE_FLAGS } from '@common/feature-flags'
+import { settingsShortcutLabel } from '@/utils/platform'
 
 const props = defineProps<{
   oldPath: string
@@ -129,10 +137,13 @@ const emit = defineEmits<{
   swap: []
   'clear-all': []
   'toggle-mock': []
+  'open-settings': []
   run: []
 }>()
 
 const { t } = useI18n()
+
+const settingsTooltip = computed(() => `${t('settings.open')} (${settingsShortcutLabel})`)
 
 const canRun = computed(() => !!props.oldPath && !!props.newPath && !props.running)
 const canSwap = computed(() => !!props.oldPath && !!props.newPath)

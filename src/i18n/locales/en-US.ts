@@ -68,6 +68,14 @@ export default {
   error: {
     engineNotReady: 'The engine is not ready yet. Please try again shortly.',
   },
+  settings: {
+    title: 'Settings',
+    open: 'Settings',
+    themeHint: 'Follow system, light, or dark',
+    localeHint: 'Interface display language',
+    shortcutHint: 'Shortcut {keys}',
+    done: 'Done',
+  },
   locale: {
     label: 'Language',
     zhCN: '简体中文',

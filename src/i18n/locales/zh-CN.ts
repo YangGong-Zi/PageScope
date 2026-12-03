@@ -66,6 +66,14 @@ const messages = {
   error: {
     engineNotReady: '引擎尚未就绪，请稍候重试',
   },
+  settings: {
+    title: '设置',
+    open: '设置',
+    themeHint: '跟随系统或手动选择',
+    localeHint: '界面显示语言',
+    shortcutHint: '快捷键 {keys}',
+    done: '完成',
+  },
   locale: {
     label: '语言',
     zhCN: '简体中文',
