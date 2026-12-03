@@ -12,6 +12,8 @@ dependencies = [
     # 刻意不用 PyMuPDF——它是 AGPL，闭源商用要买授权。
     "pdfplumber>=0.11.5",
     "pypdfium2>=4.30",
+    # 图片解析与像素 diff（pdfplumber 已经间接依赖 Pillow，这里显式声明）
+    "pillow>=11",
     # diff 引擎
     "rapidfuzz>=3.11",
     "diff-match-patch>=20230430",

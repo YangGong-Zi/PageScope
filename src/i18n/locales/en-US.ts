@@ -34,10 +34,12 @@ export default {
     },
     error: {
       compareFailed: 'Comparison failed',
+      mixedTypes: 'Mixing PDF and image files is not supported yet. Please choose two files of the same type.',
     },
   },
   diff: {
     empty: 'No comparison yet — choose two documents and click “Start comparison”.',
+    imageRegion: 'Image difference region',
     oldFallback: 'Original document',
     newFallback: 'Compared document',
     type: {

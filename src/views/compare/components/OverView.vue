@@ -47,11 +47,11 @@
           </div>
           <div class="w-full px-10px">
             <span class="font-500">{{ t('diff.overview.original') }}</span>
-            <p>{{ row.old?.words ?? t('diff.overview.noContent') }}</p>
+            <p>{{ row.old ? row.old.words || t('diff.imageRegion') : t('diff.overview.noContent') }}</p>
           </div>
           <div class="w-full px-10px">
             <span class="font-500">{{ t('diff.overview.revised') }}</span>
-            <p>{{ row.new?.words ?? t('diff.overview.noContent') }}</p>
+            <p>{{ row.new ? row.new.words || t('diff.imageRegion') : t('diff.overview.noContent') }}</p>
           </div>
         </div>
       </div>

@@ -10,7 +10,9 @@ import traceback
 from pathlib import Path
 
 from app.diff import RegionPt, diff_documents
+from app.diff.image import diff_images
 from app.parser import PdfParser
+from app.parser.image import IMAGE_SUFFIXES, parse_image
 from app.parser.pdf import ParsedPage, to_pixel_bbox
 from app.runtime import runtime
 from app.schema import (
@@ -24,6 +26,10 @@ from app.schema import (
     TaskStatus,
 )
 from app.workspace import task_dir
+
+
+def _is_image(path: Path) -> bool:
+    return path.suffix.lower() in IMAGE_SUFFIXES
 
 
 def run_pipeline(
@@ -41,23 +47,37 @@ def run_pipeline(
         data.status = TaskStatus.PROCESSING
         data.progress = 0.1
 
-        parser = PdfParser(dpi=dpi)
         work = task_dir(task_id)
 
-        old_pages = parser.parse(old_path, work / "old", "old")
-        data.progress = 0.5
+        old_is_image = _is_image(old_path)
+        new_is_image = _is_image(new_path)
+        if old_is_image != new_is_image:
+            raise ValueError("暂不支持 PDF 与图片混合比对，请选择同类型的两个文件")
 
-        new_pages = parser.parse(new_path, work / "new", "new")
-        data.progress = 0.7
+        if old_is_image:
+            # 图片没有文本，走像素 diff；坐标单位是像素，scale 固定为 1。
+            old_pages = parse_image(old_path, work / "old", "old")
+            data.progress = 0.4
+            new_pages = parse_image(new_path, work / "new", "new")
+            data.progress = 0.6
+            diff_result = diff_images(old_pages, new_pages)
+            scale = 1.0
+        else:
+            parser = PdfParser(dpi=dpi)
+            old_pages = parser.parse(old_path, work / "old", "old")
+            data.progress = 0.5
+            new_pages = parser.parse(new_path, work / "new", "new")
+            data.progress = 0.7
+            diff_result = diff_documents(old_pages, new_pages)
+            scale = parser.scale
 
-        diff_result = diff_documents(old_pages, new_pages)
         data.progress = 0.9
 
         old_doc = _to_document(
-            old_path.name, old_pages, task_id, "old", diff_result.old, parser.scale
+            old_path.name, old_pages, task_id, "old", diff_result.old, scale
         )
         new_doc = _to_document(
-            new_path.name, new_pages, task_id, "new", diff_result.new, parser.scale
+            new_path.name, new_pages, task_id, "new", diff_result.new, scale
         )
 
         data.render_data = DiffDocFieldBO(

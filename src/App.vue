@@ -126,7 +126,15 @@ const toggleMock = () => {
   useMock.value = !useMock.value
 }
 
+/** 图片和 PDF 走两条不同的 diff 链路，混合选择时直接拦下，避免任务跑一半才失败。 */
+const isImagePath = (path: string) => /\.(png|jpe?g|tiff?)$/i.test(path)
+
 async function run() {
+  if (isImagePath(oldPath.value) !== isImagePath(newPath.value)) {
+    error.value = t('app.error.mixedTypes')
+    return
+  }
+
   running.value = true
   error.value = ''
   result.value = null

@@ -17,6 +17,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, UploadFile
 
+from app.parser.image import IMAGE_SUFFIXES
 from app.parser.pdf import DEFAULT_DPI
 from app.pipeline import run_pipeline
 from app.runtime import runtime
@@ -90,4 +91,4 @@ def _safe_suffix(filename: str | None) -> str:
     文件名来自用户，直接拼进路径会有穿越风险。
     """
     suffix = Path(filename or "").suffix.lower()
-    return suffix if suffix in {".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff"} else ".pdf"
+    return suffix if suffix in {".pdf", *IMAGE_SUFFIXES} else ".pdf"

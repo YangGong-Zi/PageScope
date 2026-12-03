@@ -32,10 +32,12 @@ const messages = {
     },
     error: {
       compareFailed: '比对失败',
+      mixedTypes: '暂不支持 PDF 与图片混合比对，请选择同类型的两个文件',
     },
   },
   diff: {
     empty: '还没有比对结果——选择两份文档后点「开始比对」',
+    imageRegion: '图像差异区域',
     oldFallback: '原文档',
     newFallback: '对比文档',
     type: {
