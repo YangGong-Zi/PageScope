@@ -128,7 +128,7 @@ const props = withDefaults(
   }>(),
   {
     solidPosition: 'left',
-    showPageControl: true,
+    showPageControl: false,
     totalPageCount: 1,
   },
 )
@@ -261,7 +261,7 @@ const renderLine = () => {
     selectedDomSolidArray.value = []
   }
 
-  // 5. 输出给 TargetCanvas 画连线
+  // 5. 输出给 LineSvg 画连线
   emits('outputSolidDataArray', selectedDomSolidArray.value)
 }
 

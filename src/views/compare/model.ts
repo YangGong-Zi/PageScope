@@ -50,7 +50,7 @@ export interface ViewDiffDocFieldBO {
 }
 
 /**
- * 实线数据项 —— 传给 TargetCanvas 画连线用。
+ * 实线数据项 —— 传给 LineSvg 画连线用。
  *
  * `top` 是标记在整份文档里的**绝对**纵坐标（已含页码累积偏移），
  * `width/left/right` 是把差异引到画布边缘那一段虚线的几何。

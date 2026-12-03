@@ -73,7 +73,7 @@ class DiffRegion(ApiModel):
     bbox: BoundingBox
     diff_type: DiffType
     pair_id: str
-    """旧文档与新文档的配对标识。前端 TargetCanvas 的连线完全依赖它。
+    """旧文档与新文档的配对标识。前端 LineSvg 的连线完全依赖它。
 
     后端必须保证：旧文档某页的某个 DiffRegion 与新文档某页的某个 DiffRegion
     共享同一个 pairId。added/removed 只有单侧有，pairId 仍要唯一。

@@ -78,7 +78,8 @@
 
 <script lang="ts" setup>
 /**
- * 中间连线列 —— 对应 fe-gewu-contract 的 contract-result/components/TargetCanvas.vue。
+ * 中间连线列（LineSvg）—— 对应 fe-gewu-contract 的
+ * contract-result/components/TargetCanvas.vue（上游组件原名）。
  *
  * 只做两件事：
  *   1. 用 SVG 把左右两侧「虚线延伸框」的端点，连到中间图标列上

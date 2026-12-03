@@ -28,7 +28,7 @@
             solidPosition="left"
             :totalPageCount="totalLeftPageCount"
             @outputSolidDataArray="getLeftSolidDataArray"
-            @ReRender="TargetCanvasReRender"
+            @ReRender="LineSvgReRender"
             @SyncScrollingPosition="(top: number) => SyncScrollingPosition(top, 'left')"
             @close-loading="closeLoading"
             @open-loading="openLoading"
@@ -36,8 +36,8 @@
             element-loading-background="var(--app-page)"
             class="shadow-xl rounded-12px bg-[var(--app-page)] min-w-0 overflow-hidden"
           ></CanvasForDoc>
-          <TargetCanvas
-            ref="TargetCanvasRef"
+          <LineSvg
+            ref="LineSvgRef"
             :totalChildHeight="totalChildHeight"
             :leftDomRef="leftDomRef"
             :rightDomRef="rightDomRef"
@@ -45,7 +45,7 @@
             :rightSolidArray="selectedDomRightSolidArray"
             @dataAsync="dataAsync"
             class="shrink-0 min-w-0"
-          ></TargetCanvas>
+          ></LineSvg>
           <CanvasForDoc
             ref="rightDomRef"
             v-if="rightPages.length > 0"
@@ -54,7 +54,7 @@
             solidPosition="right"
             :totalPageCount="totalRightPageCount"
             @outputSolidDataArray="getRightSoldDataArray"
-            @ReRender="TargetCanvasReRender"
+            @ReRender="LineSvgReRender"
             @SyncScrollingPosition="(top: number) => SyncScrollingPosition(top, 'right')"
             @close-loading="closeLoading"
             @open-loading="openLoading"
@@ -87,7 +87,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import CanvasForDoc from './components/CanvasForDoc.vue'
-import TargetCanvas from './components/TargetCanvas.vue'
+import LineSvg from './components/LineSvg.vue'
 import OverView from './components/OverView.vue'
 import { provideDiffState } from './composables/useDiffState'
 import { extractMarkData, initializePages } from './common'
@@ -109,7 +109,7 @@ const { t } = useI18n()
 
 const leftDomRef = ref()
 const rightDomRef = ref()
-const TargetCanvasRef = ref()
+const LineSvgRef = ref()
 const selectedDomSolidArray = ref<SolidDataItem[]>([])
 const selectedDomRightSolidArray = ref<SolidDataItem[]>([])
 const totalChildHeight = ref(0)
@@ -176,7 +176,7 @@ watch(
   { once: true },
 )
 
-/** 左侧内容区（虚拟容器里的图片）的总高度，TargetCanvas 的 SVG 要用它撑高 */
+/** 左侧内容区（虚拟容器里的图片）的总高度，LineSvg 的 SVG 要用它撑高 */
 const updateChildElementsHeight = (): number => {
   const collection = leftDomRef.value?.$el?.firstChild?.firstChild as HTMLElement | undefined
   return collection?.offsetHeight ?? 0    // 它的 height 就是 vs.totalHeight
@@ -186,17 +186,17 @@ const getLeftSolidDataArray = (val: SolidDataItem[]) => {
   selectedDomSolidArray.value = val
   totalChildHeight.value = updateChildElementsHeight()
   // 带上中间列当前的滚动位置，否则滚动中重画会把连线拉回文档顶部
-  TargetCanvasRef.value.init({ mid: TargetCanvasRef.value.$el.scrollTop || 0 })
+  LineSvgRef.value.init({ mid: LineSvgRef.value.$el.scrollTop || 0 })
 }
 
 const getRightSoldDataArray = (val: SolidDataItem[]) => {
   selectedDomRightSolidArray.value = val
 }
 
-const TargetCanvasReRender = () => {
+const LineSvgReRender = () => {
   requestAnimationFrame(() => {
-    TargetCanvasRef.value.init({
-      left: TargetCanvasRef.value.$el.scrollTop || 0,
+    LineSvgRef.value.init({
+      left: LineSvgRef.value.$el.scrollTop || 0,
       mid: 0,
     })
   })
@@ -207,7 +207,7 @@ const closeLoading = (side: 'left' | 'right') => {
   else pageLoadingRight.value = false
   nextTick(() => {
     totalChildHeight.value = updateChildElementsHeight()
-    TargetCanvasReRender()
+    LineSvgReRender()
   })
 }
 
@@ -221,13 +221,13 @@ const goPageAndActiveItem = async (page: number, pairId: string) => {
   leftDomRef.value?.goToPage(page)
   rightDomRef.value?.goToPage(page)
   nextTick(() => {
-    TargetCanvasRef.value.$el.scrollTo({ top: leftDomRef.value.scrollTop, behavior: 'auto' })
-    TargetCanvasReRender()
+    LineSvgRef.value.$el.scrollTo({ top: leftDomRef.value.scrollTop, behavior: 'auto' })
+    LineSvgReRender()
   })
 }
 
 const SyncScrollingPosition = (top: number, source: 'left' | 'right') => {
-  const targetElement = TargetCanvasRef.value?.$el as HTMLElement | undefined
+  const targetElement = LineSvgRef.value?.$el as HTMLElement | undefined
   if (targetElement) {
     targetElement.scrollTo({ top, behavior: 'auto' })
   }

@@ -6,7 +6,7 @@
 三个关键约定：
 
 1. **pairId 是一等公民**：一对「修改」在旧、新两侧各产出一个区域，共享同一个
-   pairId；前端 TargetCanvas 的连线完全依赖它。added/removed 只有单侧有，
+   pairId；前端 LineSvg 的连线完全依赖它。added/removed 只有单侧有，
    pairId 仍然唯一。
 
 2. **坐标系**：本模块输出 PDF point（页面局部坐标）。转成页面图片像素由 pipeline
