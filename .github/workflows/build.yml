@@ -89,3 +89,49 @@ jobs:
           path: ${{ matrix.paths }}
           if-no-files-found: error
           retention-days: 14
+
+  release:
+    name: Publish GitHub Release
+    # 只有推送 v* tag 时才发布；手动触发只上传 artifact，不创建 Release。
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download installers
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+
+          # artifact 内部的相对目录会保留下来（例如 windows 的 nsis/ 和 msi/），
+          # 所以用 find 把真正的安装包收集成数组，而不是假设都在根目录。
+          assets=()
+          while IFS= read -r -d '' file; do
+            assets+=("$file")
+          done < <(find release-assets -type f \
+            \( -name '*.dmg' -o -name '*.exe' -o -name '*.msi' \) -print0)
+
+          if [ ${#assets[@]} -eq 0 ]; then
+            echo "没有找到可发布的安装包"
+            exit 1
+          fi
+
+          printf 'Release assets:\n%s\n' "${assets[*]}"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${assets[@]}" --clobber
+          else
+            gh release create "$TAG" "${assets[@]}" \
+              --title "PageScope $TAG" \
+              --generate-notes
+          fi
