@@ -161,6 +161,11 @@ pub fn spawn(app: &AppHandle) -> Result<EngineInfo, String> {
     guard.info = Some(info.clone());
     guard.child = Some(child);
     guard.shutdown_token = token;
+    drop(guard);
+
+    // 通知所有窗口：引擎已就绪。前端可能比 sidecar 启动得早，
+    // 只靠启动时调一次 engine_info 会拿到 None，然后状态永远卡在「连接中」。
+    let _ = app.emit("engine-ready", info.clone());
 
     Ok(info)
 }

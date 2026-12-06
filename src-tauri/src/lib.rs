@@ -8,7 +8,7 @@ mod commands;
 mod paths;
 mod sidecar;
 
-use tauri::{Manager, RunEvent};
+use tauri::{Emitter, Manager, RunEvent};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -45,6 +45,8 @@ pub fn run() {
                 std::thread::spawn(move || {
                     if let Err(e) = sidecar::spawn(&handle) {
                         log::error!("引擎启动失败: {e}");
+                        // 让前端从「连接中」切到明确的错误状态，而不是一直等。
+                        let _ = handle.emit("engine-failed", e);
                     }
                 });
             }

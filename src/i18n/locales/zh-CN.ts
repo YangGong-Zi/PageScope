@@ -11,6 +11,7 @@ const messages = {
       connecting: '引擎连接中…',
       dev: '引擎 :{port}（开发）',
       prod: '引擎 :{port}（pid {pid}）',
+      exited: '引擎已退出，请重启应用',
     },
     file: {
       pickOld: '选择旧版文档',

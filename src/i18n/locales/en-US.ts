@@ -13,6 +13,7 @@ export default {
       connecting: 'Connecting to engine…',
       dev: 'Engine :{port} (dev)',
       prod: 'Engine :{port} (pid {pid})',
+      exited: 'Engine exited. Please restart the app.',
     },
     file: {
       pickOld: 'Choose the old document',

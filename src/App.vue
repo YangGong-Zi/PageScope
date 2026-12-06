@@ -17,7 +17,7 @@ import { createTaskByPath, getTask, pollTask, type TaskData } from '@/api/compar
 import { imageURL } from '@/api/client'
 import { openSettingsWindow, pickDocument } from '@/desktop'
 import { onLoadHistory, type LoadHistoryRequest } from '@/desktop/history'
-import { DEV_PORT, engineInfo } from '@/desktop/engine'
+import { DEV_PORT, engineInfo, watchEngine } from '@/desktop/engine'
 import { errorMessage } from '@/utils/error'
 import { elementLocale } from '@/i18n'
 import AppTopBar from '@/components/AppTopBar.vue'
@@ -84,6 +84,7 @@ async function loadHistoryRecord(request: LoadHistoryRequest) {
 }
 
 let stopLoadHistory: (() => void) | null = null
+let stopEngineWatch: (() => void) | null = null
 
 onMounted(() => {
   window.addEventListener('keydown', onGlobalKeydown)
@@ -95,6 +96,7 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('keydown', onGlobalKeydown)
   stopLoadHistory?.()
+  stopEngineWatch?.()
 })
 
 const { t } = useI18n()
@@ -122,7 +124,24 @@ watch([oldPath, newPath], () => {
 })
 
 onMounted(async () => {
+  // sidecar 是异步启动的，靠事件把「就绪 / 失败 / 退出」实时反映到顶栏。
+  stopEngineWatch = watchEngine({
+    ready: (info) => {
+      engine.value = info
+      engineError.value = ''
+    },
+    failed: (message) => {
+      engine.value = null
+      engineError.value = message || t('error.engineNotReady')
+    },
+    exited: () => {
+      engine.value = null
+      engineError.value = t('app.engine.exited')
+    },
+  })
+
   try {
+    // imageURL → getApiPort 会等到引擎真正就绪，不会再因为启动竞态而失败。
     baseURL.value = await imageURL('')
     // ⚠️ dev 下 Rust 根本不 spawn sidecar（见 src-tauri/src/lib.rs 的 setup），
     //    engine_info 恒返回 null；但引擎确实在跑，不兜底的话顶栏会永远卡在「引擎连接中…」。
