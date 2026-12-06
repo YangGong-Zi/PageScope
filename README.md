@@ -1,6 +1,6 @@
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-# PageScope
+# PageScope-add
 
 > PDF & Image Diff — a local desktop app for comparing documents
 
@@ -8,15 +8,35 @@ Compare two documents locally and highlight added, removed, and modified regions
 page by page. PDFs use text-line diffing, images use pixel diffing, and nothing
 leaves your machine.
 
-## Features
+## Screenshots
+
+**Side-by-side comparison** — added, removed, and modified regions are highlighted and linked between both pages.
+
+![Side-by-side comparison](docs/screenshots/comparison.png)
+
+**Main window** — choose the old and new documents, then start a comparison.
+
+![Main window](docs/screenshots/main-window.png)
+
+**Settings** — switch theme and language, and manage comparison history.
+
+![Settings](docs/screenshots/settings.png)
+
+## Feature
 
 - **PDF text comparison**: aligns two text-based PDFs line by line, highlights the exact characters that changed, and reports added / removed / modified counts.
+
 - **Image pixel comparison**: supports PNG, JPG, and TIFF (including multi-frame TIFF), and highlights changed regions at the pixel level.
+
 - **Side-by-side view**: synchronized scrolling, connection lines between related differences, and an overview panel for quick jumps.
+
 - **Comparison history**: every comparison is recorded automatically; in Settings you can review history, reload a result, delete a single record, or clear all records.
+
 - **Cache cleanup**: page images are cached locally and can be cleared in Settings to free disk space.
+
 - **Theme and language**: follow system / light / dark, plus Simplified Chinese / English.
-- **Local-only**: the Python engine listens only on `127.0.0.1`; parsing and diffing happen on your machine.
+
+  
 
 ## Supported formats and limitations
 

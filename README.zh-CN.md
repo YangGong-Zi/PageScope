@@ -1,13 +1,27 @@
 [简体中文](README.zh-CN.md) | [English](README.md)
 
-# PageScope
+# PageScope-add
 
 > PDF & Image Diff —— 本地文档差异比对桌面应用
 
 在本地比对两份文档，逐页标出新增、删除、修改的区域。PDF 走文本行 diff，
 图片走像素 diff，全程不依赖云端服务，文档不出本机。
 
-## 功能特性
+## 界面截图
+
+**并排比对**——新增、删除、修改的区域会高亮，并通过连线在两页之间对应。
+
+![并排比对](docs/screenshots/comparison.png)
+
+**主界面**——选择新旧两份文档后开始比对。
+
+![主界面](docs/screenshots/main-window.png)
+
+**设置**——切换主题、语言，管理比对历史。
+
+![设置](docs/screenshots/settings.png)
+
+## 功能特 
 
 - **PDF 文本比对**：按行对齐两份电子版 PDF，高亮到具体变化的字符，并给出新增 / 删除 / 修改统计。
 - **图片像素比对**：支持 PNG、JPG、TIFF（含多帧 TIFF），按像素差异标出变化区域。
