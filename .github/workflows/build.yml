@@ -100,6 +100,14 @@ jobs:
       contents: write
 
     steps:
+      # gh release create 需要通过 git 解析当前 tag / 提交；
+      # release job 没有 checkout 时没有任何 .git 目录，会直接报
+      # "fatal: not a git repository"。
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Download installers
         uses: actions/download-artifact@v4
         with:
@@ -109,6 +117,7 @@ jobs:
       - name: Create or update release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
