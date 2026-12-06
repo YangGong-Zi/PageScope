@@ -19,6 +19,11 @@ jobs:
   build:
     name: Build (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    env:
+      # Windows runner 的默认控制台编码是 cp1252，Python 打印中文会直接报错。
+      # UTF-8 模式对所有 Python 子进程都生效（PyInstaller、uv 等）。
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
     strategy:
       fail-fast: false
       matrix:

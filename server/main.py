@@ -24,6 +24,12 @@ import uvicorn
 from app.api import create_app
 from app.runtime import runtime
 
+# Windows 下 stdout 默认可能是 cp1252，业务代码里的中文日志打印会抛
+# UnicodeEncodeError。这里统一成 UTF-8，避免后台线程因为一行日志挂掉。
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 
 # `pnpm py:dev` 用的是 uvicorn 的 `main:app` 形式，它要求模块级存在一个
 # 名为 app 的属性；而 main() 里那个 app 是函数内的局部变量，外部看不见。

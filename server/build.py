@@ -22,6 +22,14 @@ import subprocess
 import sys
 from pathlib import Path
 
+# Windows 的 CI runner 默认用 cp1252 作为 stdio 编码，脚本里的中文/emoji
+# 一 print 就会抛 UnicodeEncodeError。这里统一改成 UTF-8；
+# workflow 里同时设置了 PYTHONUTF8=1 作为双保险。
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8")
+
 SERVER_DIR = Path(__file__).parent
 ROOT = SERVER_DIR.parent
 DIST = SERVER_DIR / "dist"
