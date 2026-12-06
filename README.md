@@ -1,112 +1,271 @@
+[English](README.md) | [简体中文](README.zh-CN.md)
+
 # PageScope
 
-> PDF & Image Diff —— 文档差异比对桌面应用
+> PDF & Image Diff — a local desktop app for comparing documents
 
-在本地比对两份文档（电子版 PDF / 图片），逐页标出新增、删除、修改的区域。
-PDF 走文本行 diff；图片走像素 diff（Pillow，不依赖 OCR）。
-文档全程不出本机。
+Compare two documents locally and highlight added, removed, and modified regions
+page by page. PDFs use text-line diffing, images use pixel diffing, and nothing
+leaves your machine.
 
-## 架构
+## Features
 
-```
-┌──────────────────────────────────────────────┐
-│  Tauri v2 原生窗口                            │
-│  ┌────────────────────────────────────────┐  │
-│  │  WebView = Vue 3 前端                   │  │
-│  └───────────────┬────────────────────────┘  │
-│                  │ HTTP 127.0.0.1:<动态端口>  │
-│  ┌───────────────▼────────────────────────┐  │
-│  │  FastAPI（Python sidecar 进程）          │  │
-│  │  ├─ PDF 解析   pdfplumber / pypdfium2   │  │
-│  │  ├─ OCR        RapidOCR + ONNX          │  │
-│  │  └─ Diff 引擎  对齐 + 降噪               │  │
-│  └────────────────────────────────────────┘  │
-└──────────────────────────────────────────────┘
-```
+- **PDF text comparison**: aligns two text-based PDFs line by line, highlights the exact characters that changed, and reports added / removed / modified counts.
+- **Image pixel comparison**: supports PNG, JPG, and TIFF (including multi-frame TIFF), and highlights changed regions at the pixel level.
+- **Side-by-side view**: synchronized scrolling, connection lines between related differences, and an overview panel for quick jumps.
+- **Comparison history**: every comparison is recorded automatically; in Settings you can review history, reload a result, delete a single record, or clear all records.
+- **Cache cleanup**: page images are cached locally and can be cleared in Settings to free disk space.
+- **Theme and language**: follow system / light / dark, plus Simplified Chinese / English.
+- **Local-only**: the Python engine listens only on `127.0.0.1`; parsing and diffing happen on your machine.
 
-**两条通信通道，边界必须守住：**
+## Supported formats and limitations
 
-| 通道 | 用途 | 放什么 |
-|---|---|---|
-| Vue → Python (HTTP) | **全部业务** | 上传文档、查任务、拿 diff 结果、取页面图 |
-| Vue → Rust (invoke) | **仅桌面能力** | 文件对话框、窗口、拿端口、系统信息 |
+| Type | Support |
+|---|---|
+| Text-based PDF | ✅ text-line diff |
+| PNG / JPG / JPEG / TIFF | ✅ pixel-level diff |
+| Scanned PDF | ⏳ OCR is not wired up yet, so text diffing is unavailable |
+| Word (.doc / .docx) | ❌ not supported yet |
 
-> ⚠️ **铁律：Rust 绝不碰业务数据。**
-> 读文件内容、算 diff、解析 PDF 一律由 Python 做，Rust 只负责弹对话框并返回路径。
-> 这条线决定了「同一份后端既能打包进桌面、又能独立部署成服务器」这个能力还在不在。
-> 一旦 Rust 里长出业务逻辑，服务器版就会缺功能，两份代码开始分叉。
+- Both files in a comparison must be the **same type**. PDF and image files cannot be mixed.
+- Image comparison is pixel-based; recompression, scaling, or different export settings can register as differences.
 
-## 目录
+## Tech stack
 
-```
-pagescope/
-├── common/          # 前后端共享：常量、功能开关、（生成的）类型
-├── src/             # 前端 Vue 3
-│   ├── api/         # 业务通道 → Python (HTTP)
-│   ├── desktop/     # 桌面通道 → Rust (invoke)，一能力一文件
-│   └── i18n/        # 文案与语言切换（zh-CN / en-US）
-├── src-tauri/       # 桌面壳 Rust
-│   └── src/
-│       ├── paths.rs    # ⚠️ 全项目唯一的路径解析处
-│       ├── sidecar.rs  # 只管 Python 进程生命周期
-│       └── commands/   # 一命令一文件
-├── server/          # 后端 Python（全部业务逻辑，可独立部署）
-│   └── app/
-│       ├── schema.py   # ⚠️ 契约唯一来源（Pydantic）
-│       └── routes/     # 一路由一文件
-└── scripts/         # 类型生成、契约校验
-```
+- **Desktop shell**: Tauri 2 (Rust)
+- **Frontend**: Vue 3 + Element Plus + UnoCSS + vue-i18n
+- **Backend**: FastAPI + pdfplumber / pypdfium2 + Pillow + rapidfuzz / diff-match-patch
+- **Packaging**: Vite builds the frontend, PyInstaller builds the Python sidecar as `--onedir`, and Tauri produces the installer.
 
-## 开发
+## Getting started
+
+### Requirements
+
+- **Node.js** 20+ (22 recommended) and **pnpm**
+- **Rust** stable toolchain (including Cargo)
+- **Python 3.12** and **uv**
+- Platform dependencies:
+  - macOS: Xcode Command Line Tools
+  - Windows: Microsoft C++ Build Tools + WebView2 Runtime (usually preinstalled on Windows 10/11)
+
+See the Tauri prerequisites guide: <https://v2.tauri.app/start/prerequisites/>
+
+### Install dependencies
 
 ```bash
-# 首次
 pnpm install
 uv python install 3.12
 uv sync --project server
-
-# 只调 UI（不需要 Rust，浏览器直接开）
-pnpm py:dev      # 终端 1 — Python 在 8000
-pnpm dev         # 终端 2 — Vite 在 5173，浏览器打开
-
-# 联调桌面特性（需要 Rust）
-pnpm tauri dev   # 三进程一起起
 ```
 
-## 打包
+### Development
+
+**Frontend only (browser)**
 
 ```bash
-pnpm tauri build     # 自动依次执行：前端 → Python → 安装包
+pnpm dev:all
+# Python engine: http://127.0.0.1:8000
+# Vite app: http://localhost:5173
 ```
 
-顺序由 `beforeBuildCommand: pnpm build:all` 保证，不用手动记。
+You can also open the Settings page directly: <http://localhost:5173/?view=settings>.
 
-## 契约同步
-
-`server/app/schema.py` 是**唯一**手写契约的地方，TS 类型由它生成：
+**Desktop features (file dialogs, separate Settings window, etc.)**
 
 ```bash
-pnpm gen:types            # 重新生成 common/api/schema.d.ts
-pnpm validate:contract    # CI 用：检查生成结果和提交版本是否一致
+pnpm tauri dev
 ```
 
-任何时候改了 `schema.py`，**必须**跑一次 `gen:types`，否则 CI 会 fail。
+`tauri dev` starts `pnpm dev:all` automatically through `beforeDevCommand`,
+so do not run `pnpm py:dev` separately (the port would conflict).
 
-## 国际化
+**Backend only**
 
-文案集中在 `src/i18n/locales/`：
+```bash
+pnpm py:dev
+```
 
-- `zh-CN.ts` 是源文件，新增文案先加在这里。
-- `en-US.ts` 用 `satisfies MessageSchema` 约束，漏翻或 key 拼错会在 `pnpm build` 的 `vue-tsc` 阶段报错。
-- 语言选择顺序：`localStorage`（`pagescope.locale`）→ 系统语言 → 简体中文。
-- 组件内用 `useI18n()`；`src/desktop/` 这类非 setup 模块用 `i18n.global.t()`。
-- Element Plus 的内置文案通过 `<el-config-provider :locale="elementLocale">` 跟随切换。
+### Build
 
-## 已知待办
+```bash
+pnpm tauri build
+```
 
-- [ ] `tauri.conf.json` 里的 `identifier` 目前是占位符，**签名分发前必须改成公司真实域名**
-- [ ] macOS 签名公证 / Windows 代码签名
-- [ ] 实现 Word（.doc/.docx）识别
-- [ ] OCR（扫描件 PDF 的文字识别）
-- [x] 实现历史对比记录和清除历史记录
-- [x] 设计一个 logo
+The build order is enforced by `beforeBuildCommand: pnpm build:all`:
+
+1. `vue-tsc` type check + Vite frontend build
+2. PyInstaller packages the Python engine as an `--onedir` sidecar
+3. Tauri produces the installer
+
+Common output locations:
+
+- macOS app: `src-tauri/target/release/bundle/macos/PageScope.app`
+- macOS DMG: `src-tauri/target/release/bundle/dmg/PageScope_*.dmg`
+- Windows MSI: `src-tauri/target/release/bundle/msi/*.msi`
+- Windows NSIS: `src-tauri/target/release/bundle/nsis/*-setup.exe`
+
+The first build downloads Rust dependencies and packages Python, so it can take a while.
+
+## Running unsigned packages
+
+Current builds are **not code-signed or notarized**. macOS Gatekeeper and Windows
+SmartScreen will warn when opening downloaded installers. This is expected for
+unsigned apps and does not necessarily mean the file is unsafe.
+
+> ⚠️ Only bypass these warnings for packages you built yourself or obtained from a
+> trusted source. If you received the file from someone else, verify its SHA256
+> and release source first.
+
+### macOS
+
+Common messages:
+
+- “PageScope cannot be opened because Apple cannot check it for malicious software.”
+- “PageScope is damaged and can't be opened. You should move it to the Trash.”
+
+**Option 1: Open from the context menu**
+
+1. Find `PageScope.app` in Finder.
+2. Control-click (or right-click) it and choose **Open**.
+3. Click **Open** again in the dialog.
+
+On newer macOS versions where there is no **Open** button, try opening the app
+once, then go to:
+
+```
+System Settings → Privacy & Security → Security
+```
+
+Find the blocked app near the bottom of the page and click **Open Anyway**.
+
+**Option 2: Remove the quarantine attribute**
+
+If macOS says the app is damaged, or the context-menu route does not work
+(usually because the download added `com.apple.quarantine`), run:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/PageScope.app
+```
+
+Replace the path if the app is not in `/Applications` (quote it if it contains spaces).
+
+> Avoid `sudo spctl --master-disable`: it disables Gatekeeper globally for every
+> app on the machine.
+
+**Before public distribution**
+
+You need an Apple Developer ID Application certificate, then:
+
+1. Sign with `codesign` (with hardened runtime enabled)
+2. Submit for notarization with `notarytool`
+3. Staple the notarization ticket with `stapler`
+
+Tauri can configure the signing identity and notarization options under
+`bundle.macOS` in `tauri.conf.json`.
+
+### Windows
+
+Common messages:
+
+- “Windows protected your PC”
+- “Microsoft Defender SmartScreen prevented an unrecognized app from starting”
+
+**Option 1: Allow through SmartScreen**
+
+1. Click **More info** in the warning dialog.
+2. Click **Run anyway**.
+
+**Option 2: Unblock the file**
+
+If the installer was downloaded through a browser or chat app, Windows may have
+marked it as coming from another computer:
+
+```powershell
+Unblock-File .\PageScope_0.1.0_x64-setup.exe
+```
+
+You can also right-click the file → **Properties** → check **Unblock** → **OK**.
+If you downloaded a ZIP and then extracted it, unblock the ZIP before extracting.
+
+**Option 3: Antivirus false positives**
+
+The PyInstaller sidecar is occasionally flagged by Defender or other antivirus
+products. If you trust the build, you can:
+
+- add the install directory to the antivirus allowlist, or
+- submit the file to the vendor as a false positive
+
+Do not disable real-time protection entirely.
+
+**Before public distribution**
+
+You need an Authenticode code-signing certificate (OV or EV) and must sign the
+`.exe` / `.msi` files with `signtool`. Tauri can also integrate Windows signing
+into the build configuration.
+
+## Usage
+
+1. Click **Old** and **New** to choose the two documents.
+2. Click **Start comparison** and wait for the progress to finish.
+3. Review differences in the side-by-side view:
+   - Green: added
+   - Red: removed
+   - Yellow: modified
+   - Indigo: reference
+4. Click items in the overview panel on the right to jump to the corresponding page.
+5. Click the gear icon in the top bar (or press `Cmd/Ctrl + ,`) to open Settings:
+   - Switch theme and language
+   - Review comparison history
+   - Click **Open** to load a historical result back into the main window
+   - Delete a single record, or clear all history and page cache at once
+
+## Data & privacy
+
+- All parsing and diffing happen locally; documents are never uploaded to any server.
+- Packaged app data directories:
+  - macOS: `~/Library/Application Support/com.pagescope.app/`
+  - Windows: `%APPDATA%\com.pagescope.app\`
+- Directory contents:
+  - `history.json`: comparison history metadata
+  - `tasks/<taskId>/`: page image and result cache (can be cleared in Settings)
+- In development the backend uses the system temp directory by default; packaged
+  builds receive the app data directory from Rust.
+
+## Contract sync
+
+`server/app/schema.py` is the **only** hand-written contract; TS types are
+generated from it:
+
+```bash
+pnpm gen:types            # regenerate common/api/schema.d.ts
+pnpm validate:contract    # CI: verify generated types match the committed version
+```
+
+If you change `schema.py`, you **must** run `gen:types`; otherwise CI fails.
+
+## Testing
+
+```bash
+# Backend
+cd server && ./.venv/bin/python -m pytest
+
+# Frontend type check
+pnpm exec vue-tsc --noEmit
+
+# Frontend build
+pnpm build
+```
+
+## Internationalization
+
+Messages live in `src/i18n/locales/`:
+
+- `zh-CN.ts` is the source file; add new messages there first.
+- `en-US.ts` is constrained with `satisfies MessageSchema`; missing translations
+  or misspelled keys fail during the `vue-tsc` step of `pnpm build`.
+- Locale resolution order: `localStorage` (`pagescope.locale`) → system language
+  → Simplified Chinese.
+- Use `useI18n()` inside components; non-setup modules such as `src/desktop/`
+  use `i18n.global.t()`.
+- Element Plus built-in strings follow the locale via
+  `<el-config-provider :locale="elementLocale">`.
