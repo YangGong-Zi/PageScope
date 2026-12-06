@@ -17,8 +17,12 @@ pub fn focus_main_window(app: AppHandle) -> Result<(), String> {
 }
 
 /// 打开设置窗口；已存在时聚焦，避免重复创建。
+///
+/// ⚠️ 必须是 async command。Tauri 文档明确说明：Windows 上在同步命令里调用
+/// `WebviewWindowBuilder::build()` 会死锁，表现为新窗口白屏且整个应用卡住。
+/// 改成 async 后由 Tauri 的异步运行时处理窗口创建。
 #[tauri::command]
-pub fn open_settings_window(app: AppHandle, title: String) -> Result<(), String> {
+pub async fn open_settings_window(app: AppHandle, title: String) -> Result<(), String> {
     if let Some(window) = app.get_webview_window(SETTINGS_LABEL) {
         let _ = window.unminimize();
         let _ = window.show();
