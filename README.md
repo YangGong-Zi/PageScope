@@ -55,7 +55,7 @@ See the Tauri prerequisites guide: <https://v2.tauri.app/start/prerequisites/>
 ```bash
 pnpm install
 uv python install 3.12
-uv sync --project server
+uv sync --project server --extra dev
 ```
 
 ### Development

@@ -9,7 +9,7 @@
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "py:dev": "uv run --project server uvicorn main:app --reload --port 8000 --app-dir server",
-    "py:build": "uv run --project server python server/build.py",
+    "py:build": "uv run --project server --extra dev python server/build.py",
     "dev:all": "concurrently -n web,py -c cyan,green \"pnpm dev\" \"pnpm py:dev\"",
     "build:all": "pnpm build && pnpm py:build",
     "gen:types": "bash scripts/gen-types.sh",

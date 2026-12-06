@@ -72,6 +72,15 @@ def main() -> None:
     TARGET.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(src, TARGET)
 
+    # 保留占位文件：tauri-build 要求 binaries/engine 目录始终存在，
+    # 而上面的 rmtree 会把仓库里跟踪的 .gitkeep 一起删掉。
+    (TARGET / ".gitkeep").write_text(
+        "# 占位文件，保持目录存在。\n"
+        "# 真正的引擎由 `pnpm py:build`（PyInstaller --onedir）生成到这里，\n"
+        "# tauri.conf.json 的 bundle.resources 会把它整个搬进安装包的 engine/ 下。\n",
+        encoding="utf-8",
+    )
+
     size_mb = sum(f.stat().st_size for f in TARGET.rglob("*") if f.is_file()) / 1e6
     print(f"✅ 产物已就位：{TARGET}  ({size_mb:.1f} MB)")
 

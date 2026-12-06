@@ -54,7 +54,7 @@ Tauri 环境配置详见官方文档：<https://v2.tauri.app/start/prerequisites
 ```bash
 pnpm install
 uv python install 3.12
-uv sync --project server
+uv sync --project server --extra dev
 ```
 
 ### 开发
