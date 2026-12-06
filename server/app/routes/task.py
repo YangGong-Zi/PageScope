@@ -81,8 +81,27 @@ async def create_task(
 def get_task(task_id: str) -> TaskResponse:
     data = runtime.tasks.get(task_id)
     if data is None:
+        # 重启后内存里的任务没了，但结果文件还在，历史记录要能重新打开它。
+        data = _load_persisted(task_id)
+    if data is None:
         raise HTTPException(status_code=404, detail="task not found")
     return TaskResponse(task_id=task_id, data=data)
+
+
+def _load_persisted(task_id: str) -> TaskData | None:
+    """从任务目录读取落盘的 task.json。"""
+    try:
+        path = task_dir(task_id, create=False) / "task.json"
+    except ValueError:
+        return None
+
+    if not path.is_file():
+        return None
+
+    try:
+        return TaskData.model_validate_json(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
 
 
 def _safe_suffix(filename: str | None) -> str:

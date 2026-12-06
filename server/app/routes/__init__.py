@@ -7,10 +7,11 @@ from __future__ import annotations
 
 from fastapi import FastAPI
 
-from app.routes import images, system, task
+from app.routes import history, images, system, task
 
 
 def register_routes(app: FastAPI) -> None:
     app.include_router(system.router)
     app.include_router(task.router)
     app.include_router(images.router)
+    app.include_router(history.router)

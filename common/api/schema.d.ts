@@ -24,6 +24,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get History */
+        get: operations["get_history_history_get"];
+        put?: never;
+        post?: never;
+        /**
+         * Clear History
+         * @description 清除历史记录和页面缓存。
+         *
+         *     正在运行的任务的缓存会保留，避免删掉它正在写入的页面图片。
+         */
+        delete: operations["clear_history_history_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/history/{task_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete History Entry
+         * @description 删除单条历史记录，并清理它对应的页面缓存。
+         */
+        delete: operations["delete_history_entry_history__task_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/images/{task_id}/{side}/{name}": {
         parameters: {
             query?: never;
@@ -162,6 +205,19 @@ export interface components {
             /** Width */
             width: number;
         };
+        /** ClearHistoryResponse */
+        ClearHistoryResponse: {
+            /**
+             * Clearedcache
+             * @default false
+             */
+            clearedCache: boolean;
+            /**
+             * Removed
+             * @default 0
+             */
+            removed: number;
+        };
         /**
          * CreateTaskByPathRequest
          * @description POST /task/by-path 的请求体 —— 桌面模式用。
@@ -186,6 +242,19 @@ export interface components {
             newPath: string;
             /** Oldpath */
             oldPath: string;
+        };
+        /** DeleteHistoryResponse */
+        DeleteHistoryResponse: {
+            /**
+             * Clearedcache
+             * @default false
+             */
+            clearedCache: boolean;
+            /**
+             * Removed
+             * @default false
+             */
+            removed: boolean;
         };
         /**
          * DiffDocFieldBO
@@ -284,6 +353,55 @@ export interface components {
             /** Version */
             version: string;
         };
+        /**
+         * HistoryEntry
+         * @description 一次已结束的比对。只存元数据，页面图片属于可清理的缓存。
+         */
+        HistoryEntry: {
+            /**
+             * Cachepath
+             * @default
+             */
+            cachePath: string;
+            /** Createdat */
+            createdAt: string;
+            /** Error */
+            error?: string | null;
+            /** Kind */
+            kind: string;
+            /** Newname */
+            newName: string;
+            /** Newpath */
+            newPath: string;
+            /** Oldname */
+            oldName: string;
+            /** Oldpath */
+            oldPath: string;
+            /**
+             * Pagecountnew
+             * @default 0
+             */
+            pageCountNew: number;
+            /**
+             * Pagecountold
+             * @default 0
+             */
+            pageCountOld: number;
+            status: components["schemas"]["TaskStatus"];
+            summary?: components["schemas"]["DiffSummary"];
+            /** Taskid */
+            taskId: string;
+        };
+        /** HistoryResponse */
+        HistoryResponse: {
+            /**
+             * Cachebytes
+             * @default 0
+             */
+            cacheBytes: number;
+            /** Items */
+            items?: components["schemas"]["HistoryEntry"][];
+        };
         /** TaskData */
         TaskData: {
             /** Error */
@@ -345,6 +463,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    get_history_history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryResponse"];
+                };
+            };
+        };
+    };
+    clear_history_history_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClearHistoryResponse"];
+                };
+            };
+        };
+    };
+    delete_history_entry_history__task_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteHistoryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

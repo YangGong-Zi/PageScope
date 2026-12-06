@@ -9,6 +9,7 @@ from __future__ import annotations
 import traceback
 from pathlib import Path
 
+from app import history
 from app.diff import RegionPt, diff_documents
 from app.diff.image import diff_images
 from app.parser import PdfParser
@@ -43,14 +44,20 @@ def run_pipeline(
     if data is None:
         return
 
+    old_is_image = _is_image(old_path)
+    new_is_image = _is_image(new_path)
+    kind = "image" if old_is_image else "pdf"
+
+    old_pages: list[ParsedPage] = []
+    new_pages: list[ParsedPage] = []
+    work: Path | None = None
+
     try:
         data.status = TaskStatus.PROCESSING
         data.progress = 0.1
 
         work = task_dir(task_id)
 
-        old_is_image = _is_image(old_path)
-        new_is_image = _is_image(new_path)
         if old_is_image != new_is_image:
             raise ValueError("暂不支持 PDF 与图片混合比对，请选择同类型的两个文件")
 
@@ -93,10 +100,49 @@ def run_pipeline(
         data.progress = 1.0
         data.status = TaskStatus.SUCCESS
 
+        history.record_comparison(
+            task_id=task_id,
+            old_path=old_path,
+            new_path=new_path,
+            kind=kind,
+            status=TaskStatus.SUCCESS,
+            page_count_old=len(old_pages),
+            page_count_new=len(new_pages),
+            summary={
+                "total_diffs": diff_result.total,
+                "additions": diff_result.additions,
+                "deletions": diff_result.deletions,
+                "replacements": diff_result.replacements,
+            },
+        )
+
     except Exception as exc:  # noqa: BLE001 — 后台任务必须兜住所有异常
         data.status = TaskStatus.FAILED
         data.error = f"{type(exc).__name__}: {exc}"
         traceback.print_exc()
+
+        history.record_comparison(
+            task_id=task_id,
+            old_path=old_path,
+            new_path=new_path,
+            kind=kind,
+            status=TaskStatus.FAILED,
+            page_count_old=len(old_pages),
+            page_count_new=len(new_pages),
+            error=data.error,
+        )
+
+    finally:
+        # 结果落盘，重启后仍能从历史记录里重新打开。
+        # 写失败不影响任务状态，只是这条历史点击加载时会提示缓存已清理。
+        if work is not None:
+            try:
+                (work / "task.json").write_text(
+                    data.model_dump_json(by_alias=True),
+                    encoding="utf-8",
+                )
+            except OSError as exc:
+                print(f"⚠️  写入比对结果失败：{exc}")
 
 
 def _to_document(

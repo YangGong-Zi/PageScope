@@ -8,13 +8,15 @@
  * ⚠️ 边界铁律：这里走的是 HTTP 业务通道（src/api/）+ 桌面能力通道（src/desktop/）。
  *    Rust 只负责弹对话框返回路径，读文件、算差异一律在 Python 侧。
  */
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import axios from 'axios'
 import CompareView from '@/views/compare/index.vue'
 import { MOCK_RENDER_DATA } from '@/views/compare/mock'
-import { createTaskByPath, pollTask, type TaskData } from '@/api/compare'
+import { createTaskByPath, getTask, pollTask, type TaskData } from '@/api/compare'
 import { imageURL } from '@/api/client'
 import { openSettingsWindow, pickDocument } from '@/desktop'
+import { onLoadHistory, type LoadHistoryRequest } from '@/desktop/history'
 import { DEV_PORT, engineInfo } from '@/desktop/engine'
 import { errorMessage } from '@/utils/error'
 import { elementLocale } from '@/i18n'
@@ -52,12 +54,47 @@ function onGlobalKeydown(event: KeyboardEvent) {
   void openSettings()
 }
 
+/**
+ * 设置窗口点「加载」后，主窗口在这里接住任务 id 并取回结果。
+ *
+ * 结果可能是本次进程内存里的，也可能是重启前落盘的 task.json。
+ */
+async function loadHistoryRecord(request: LoadHistoryRequest) {
+  error.value = ''
+  result.value = null
+  oldPath.value = request.oldPath
+  newPath.value = request.newPath
+
+  // 等路径 watcher 先跑完，否则它会把接下来加载出的 result 清掉。
+  await nextTick()
+
+  try {
+    const { data } = await getTask(request.taskId)
+    if (data.status === 'failed') {
+      error.value = data.error ?? t('app.error.compareFailed')
+    } else {
+      result.value = data
+    }
+  } catch (e) {
+    error.value =
+      axios.isAxiosError(e) && e.response?.status === 404
+        ? t('app.error.historyCacheMissing')
+        : t('app.error.loadHistoryFailed', { message: errorMessage(e) })
+  }
+}
+
+let stopLoadHistory: (() => void) | null = null
+
 onMounted(() => {
   window.addEventListener('keydown', onGlobalKeydown)
+  stopLoadHistory = onLoadHistory((request) => {
+    void loadHistoryRecord(request)
+  })
 })
 
 onUnmounted(() => {
   window.removeEventListener('keydown', onGlobalKeydown)
+  stopLoadHistory?.()
 })
 
 const { t } = useI18n()

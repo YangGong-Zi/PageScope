@@ -33,6 +33,9 @@ const messages = {
     error: {
       compareFailed: '比对失败',
       mixedTypes: '暂不支持 PDF 与图片混合比对，请选择同类型的两个文件',
+      loadHistoryFailed: '加载历史记录失败：{message}',
+      historyCacheMissing:
+        '这条历史记录的结果缓存已不存在（可能已被清理），可直接重新比对',
     },
   },
   diff: {
@@ -75,6 +78,40 @@ const messages = {
     localeHint: '界面显示语言',
     shortcutHint: '快捷键 {keys}',
     done: '完成',
+    history: {
+      title: '比对历史',
+      hint: '最近的比对记录只保存在本机',
+      refresh: '刷新',
+      loading: '正在读取历史记录…',
+      loadFailed: '读取历史记录失败：{message}',
+      empty: '还没有比对记录',
+      clear: '清除历史与缓存',
+      clearTitle: '清除比对历史',
+      clearConfirm:
+        '将删除全部比对历史记录和页面图片缓存，此操作不可撤销。确定继续吗？',
+      cancel: '取消',
+      cleared: '已清除 {count} 条历史记录',
+      clearFailed: '清除失败：{message}',
+      load: '加载',
+      loaded: '已加载到主窗口',
+      openFailed: '加载失败：{message}',
+      delete: '删除',
+      deleteTitle: '删除历史记录',
+      deleteConfirm:
+        '将删除「{old} → {new}」这条记录及其页面缓存，确定吗？',
+      deleted: '已删除该条历史记录',
+      deleteFailed: '删除失败：{message}',
+      success: '完成',
+      failed: '失败',
+      pages: '页数 {old} → {new}',
+      diffs: '{count} 处差异',
+      cache: '页面缓存占用 {size}',
+      cachePath: '缓存目录：{path}',
+      kind: {
+        pdf: 'PDF',
+        image: '图片',
+      },
+    },
   },
   locale: {
     label: '语言',

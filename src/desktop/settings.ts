@@ -11,7 +11,7 @@ export async function openSettingsWindow(title: string): Promise<void> {
     window.open(
       `${window.location.pathname}?view=settings`,
       'pagescope-settings',
-      'width=560,height=420',
+      'width=760,height=640',
     )
     return
   }

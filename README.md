@@ -108,5 +108,5 @@ pnpm validate:contract    # CI 用：检查生成结果和提交版本是否一�
 - [ ] macOS 签名公证 / Windows 代码签名
 - [ ] 实现 Word（.doc/.docx）识别
 - [ ] OCR（扫描件 PDF 的文字识别）
-- [ ] 实现历史对比记录和清除历史记录
+- [x] 实现历史对比记录和清除历史记录
 - [x] 设计一个 logo

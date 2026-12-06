@@ -35,20 +35,27 @@
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item command="swap" :disabled="!canSwap || running">
-                {{ t('app.action.swap') }}
+                <span class="menu-item">
+                  <el-icon><SwitchIcon /></el-icon>
+                  <span>{{ t('app.action.swap') }}</span>
+                </span>
               </el-dropdown-item>
               <el-dropdown-item command="clear" :disabled="!hasSelection || running" divided>
-                {{ t('app.menu.clear') }}
+                <span class="menu-item">
+                  <el-icon><Delete /></el-icon>
+                  <span>{{ t('app.menu.clear') }}</span>
+                </span>
               </el-dropdown-item>
               <el-dropdown-item
                 v-if="FEATURE_FLAGS.DEVTOOLS"
                 command="toggleMock"
                 divided
               >
-                <span class="menu-check">
-                  <el-icon v-if="useMock"><Check /></el-icon>
+                <span class="menu-item">
+                  <el-icon><Document /></el-icon>
+                  <span>{{ t('app.menu.sampleData') }}</span>
+                  <el-icon v-if="useMock" class="menu-check"><Check /></el-icon>
                 </span>
-                {{ t('app.menu.sampleData') }}
               </el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -113,7 +120,7 @@
  */
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Check, MoreFilled, Setting, Switch as SwitchIcon } from '@element-plus/icons-vue'
+import { Check, Delete, Document, MoreFilled, Setting, Switch as SwitchIcon } from '@element-plus/icons-vue'
 import DocumentSlot from '@/components/DocumentSlot.vue'
 import { FEATURE_FLAGS } from '@common/feature-flags'
 import { settingsShortcutLabel } from '@/utils/platform'
@@ -230,7 +237,15 @@ header {
   min-width: 150px;
 }
 
+.menu-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
 .menu-check {
+  margin-left: auto;
   display: inline-flex;
   justify-content: center;
   width: 14px;

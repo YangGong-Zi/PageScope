@@ -118,6 +118,57 @@ class DiffDocFieldBO(ApiModel):
 
 
 # --------------------------------------------------------------------------- #
+# 历史记录
+# --------------------------------------------------------------------------- #
+
+
+class HistoryEntry(ApiModel):
+    """一次已结束的比对。只存元数据，页面图片属于可清理的缓存。"""
+
+    task_id: str
+    cache_path: str = ""
+    """该次比对页面图片的缓存目录（绝对路径）。"""
+
+    old_path: str
+    new_path: str
+    old_name: str
+    new_name: str
+    kind: str
+    """pdf | image"""
+
+    status: TaskStatus
+    created_at: str
+    """UTC ISO 8601 时间，前端按本地时区展示。"""
+
+    page_count_old: int = 0
+    page_count_new: int = 0
+    summary: DiffSummary = Field(default_factory=DiffSummary)
+    error: str | None = None
+
+
+class HistoryResponse(ApiModel):
+    items: list[HistoryEntry] = Field(default_factory=list)
+    cache_bytes: int = 0
+    """页面图片缓存占用的字节数。"""
+
+
+class ClearHistoryResponse(ApiModel):
+    removed: int = 0
+    """删除的历史记录条数。"""
+
+    cleared_cache: bool = False
+    """是否删除了缓存目录。正在运行的任务会被保留。"""
+
+
+class DeleteHistoryResponse(ApiModel):
+    removed: bool = False
+    """是否找到了这条记录并删除。"""
+
+    cleared_cache: bool = False
+    """是否删除了该次比对的页面缓存。"""
+
+
+# --------------------------------------------------------------------------- #
 # 任务接口
 # --------------------------------------------------------------------------- #
 

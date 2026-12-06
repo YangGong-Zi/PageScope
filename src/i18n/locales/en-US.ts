@@ -35,6 +35,9 @@ export default {
     error: {
       compareFailed: 'Comparison failed',
       mixedTypes: 'Mixing PDF and image files is not supported yet. Please choose two files of the same type.',
+      loadHistoryFailed: 'Failed to load history record: {message}',
+      historyCacheMissing:
+        'The cached result for this history record no longer exists (it may have been cleared). You can run the comparison again.',
     },
   },
   diff: {
@@ -77,6 +80,40 @@ export default {
     localeHint: 'Interface display language',
     shortcutHint: 'Shortcut {keys}',
     done: 'Done',
+    history: {
+      title: 'Comparison history',
+      hint: 'Recent comparisons are stored only on this device',
+      refresh: 'Refresh',
+      loading: 'Loading history…',
+      loadFailed: 'Failed to load history: {message}',
+      empty: 'No comparisons yet',
+      clear: 'Clear history & cache',
+      clearTitle: 'Clear comparison history',
+      clearConfirm:
+        'This will delete all comparison history and cached page images. It cannot be undone. Continue?',
+      cancel: 'Cancel',
+      cleared: 'Cleared {count} history record(s)',
+      clearFailed: 'Failed to clear history: {message}',
+      load: 'Open',
+      loaded: 'Loaded in the main window',
+      openFailed: 'Failed to load: {message}',
+      delete: 'Delete',
+      deleteTitle: 'Delete history record',
+      deleteConfirm:
+        'This will delete “{old} → {new}” and its cached page images. Continue?',
+      deleted: 'History record deleted',
+      deleteFailed: 'Failed to delete: {message}',
+      success: 'Done',
+      failed: 'Failed',
+      pages: 'Pages {old} → {new}',
+      diffs: '{count} difference(s)',
+      cache: 'Page cache: {size}',
+      cachePath: 'Cache folder: {path}',
+      kind: {
+        pdf: 'PDF',
+        image: 'Image',
+      },
+    },
   },
   locale: {
     label: 'Language',
