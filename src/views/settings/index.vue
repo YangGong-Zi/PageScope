@@ -402,7 +402,7 @@ onMounted(() => {
   box-sizing: border-box;
   overflow-y: auto;
   color: var(--app-text);
-  font-family: system-ui, -apple-system, 'PingFang SC', sans-serif;
+  font-family: var(--app-font-family);
 }
 
 .setting-row {

@@ -8,6 +8,11 @@
 :root {
   color-scheme: light;
 
+  /* 全局字体栈：正文和 teleport 到 body 的弹层（tooltip/dropdown）共用一份 */
+  --app-font-family: system-ui, -apple-system, 'PingFang SC', sans-serif;
+  /* Element Plus 自己的组件也走同一套字体，避免 Helvetica 栈和正文不一致 */
+  --el-font-family: var(--app-font-family);
+
   --app-bg: #fff;
   --app-surface: #fff;
   --app-surface-subtle: #f8faff;
@@ -85,6 +90,11 @@ body {
   overscroll-behavior: none;
   background: var(--app-bg);
   color: var(--app-text);
+  /*
+   * el-tooltip / el-dropdown 的浮层挂在 body 下，不继承 .app 容器的字体；
+   * 在 body 上声明后，浮层和正文才会一致。
+   */
+  font-family: var(--app-font-family);
 }
 
 /* 桌面应用里文本默认不可选，只有内容区放开 */

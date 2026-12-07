@@ -249,7 +249,7 @@ async function run() {
   display: flex;
   flex-direction: column;
   height: 100%;
-  font-family: system-ui, -apple-system, 'PingFang SC', sans-serif;
+  font-family: var(--app-font-family);
   color: var(--app-text);
 }
 
