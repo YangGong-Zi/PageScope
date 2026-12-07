@@ -24,6 +24,8 @@ pub fn focus_main_window(app: AppHandle) -> Result<(), String> {
 #[tauri::command]
 pub async fn open_settings_window(app: AppHandle, title: String) -> Result<(), String> {
     if let Some(window) = app.get_webview_window(SETTINGS_LABEL) {
+        // 窗口已存在时也要对齐标题：主窗口可能在上次打开之后切过语言。
+        let _ = window.set_title(&title);
         let _ = window.unminimize();
         let _ = window.show();
         return window.set_focus().map_err(|e| e.to_string());

@@ -198,8 +198,10 @@
  *
  * 比对历史与缓存都在 Python 侧，这里通过 HTTP 业务通道读写。
  */
-import { computed, onMounted, ref, type Component } from 'vue'
+import { computed, onMounted, ref, watch, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { isTauri } from '@tauri-apps/api/core'
+import { getCurrentWindow } from '@tauri-apps/api/window'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Monitor, Moon, Refresh, Right, Sunny } from '@element-plus/icons-vue'
 import { setThemeMode, themeMode, type ThemeMode } from '@/theme'
@@ -209,6 +211,25 @@ import { requestLoadHistory } from '@/desktop/history'
 import { errorMessage } from '@/utils/error'
 
 const { t, locale } = useI18n()
+
+/**
+ * 原生标题栏不归 Vue 管：Rust 只在创建窗口时设置一次 title，
+ * 之后在这里切语言必须主动同步，否则标题会一直停在打开时的语言。
+ * 主窗口切语言时本窗口会收到 locale 事件，`locale` 变化同样触发这里。
+ */
+if (isTauri()) {
+  watch(
+    locale,
+    () => {
+      void getCurrentWindow()
+        .setTitle(t('settings.title'))
+        .catch(() => {
+          // 权限缺失或平台不支持时忽略，页面本身不受影响
+        })
+    },
+    { immediate: true },
+  )
+}
 
 const THEME_OPTIONS: Array<{
   value: ThemeMode
