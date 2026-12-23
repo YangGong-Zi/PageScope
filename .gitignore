@@ -12,6 +12,10 @@ src-tauri/gen/
 # `resource path binaries/engine doesn't exist`，连 tauri dev 都过不去。
 src-tauri/binaries/engine/*
 !src-tauri/binaries/engine/.gitkeep
+src-tauri/resources/pdfium/*
+!src-tauri/resources/pdfium/.gitkeep
+!src-tauri/resources/pdfium/README.md
+!src-tauri/resources/pdfium/LICENSE
 
 # ---- Python ----
 __pycache__/

@@ -8,7 +8,7 @@ mod commands;
 mod paths;
 mod sidecar;
 
-use tauri::{Emitter, Manager, RunEvent};
+use tauri::{Manager, RunEvent};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -41,6 +41,7 @@ pub fn run() {
 
             #[cfg(not(debug_assertions))]
             {
+                use tauri::Emitter;
                 let handle = app.handle().clone();
                 std::thread::spawn(move || {
                     if let Err(e) = sidecar::spawn(&handle) {

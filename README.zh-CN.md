@@ -29,7 +29,7 @@
 - **比对历史**：每次比对自动记录；在设置窗口中可以回看历史、重新加载结果、删除单条或全部记录。
 - **缓存清理**：历史页面图片缓存在本机，可在设置中一键清除，释放磁盘空间。
 - **主题与语言**：支持跟随系统 / 浅色 / 深色，以及简体中文 / English 切换。
-- **本地运行**：Python 引擎只监听 `127.0.0.1`，文档解析和差异计算都在本机完成。
+- **本地运行**：Rust 引擎只监听 `127.0.0.1`，文档解析和差异计算都在本机完成。
 
 ## 支持格式与限制
 
@@ -45,10 +45,17 @@
 
 ## 技术栈
 
-- **桌面壳**：Tauri 2（Rust）
+- **桌面壳 / 后端**：Tauri 2 + Rust（`pagescope-core` / `pagescope-server`，axum + PDFium + image）
 - **前端**：Vue 3 + Element Plus + UnoCSS + vue-i18n
-- **后端**：FastAPI + pdfplumber / pypdfium2 + Pillow + rapidfuzz / diff-match-patch
-- **打包**：前端 Vite 构建，后端 PyInstaller `--onedir` sidecar，最后由 Tauri 打成安装包
+- **旧版后端**：`server/` 保留的 FastAPI 实现，用于对照和回退，不再参与默认构建
+
+后端以独立 crate 放在 `src-tauri/crates/`：
+
+- `pagescope-core`：schema、PDF/图片解析、diff、历史记录、流水线
+- `pagescope-server`：axum HTTP 服务，兼容原有 FastAPI 接口
+- `pagescope-ocr`：OCR 占位实现（后续接入 PP-OCRv5 ONNX）
+
+开发时通过 `pnpm engine:dev` 启动 Rust 引擎；打包时引擎内嵌在 Tauri 进程中。
 
 ## 快速开始
 
@@ -56,10 +63,14 @@
 
 - **Node.js** 20+（推荐 22）与 **pnpm**
 - **Rust** stable 工具链（含 Cargo）
-- **Python 3.12** 与 **uv**
 - 平台依赖：
   - macOS：Xcode Command Line Tools
   - Windows：Microsoft C++ Build Tools + WebView2 Runtime（Windows 10/11 通常已自带）
+- PDFium 动态库（PDF 解析必需）：
+  - 放到 `src-tauri/resources/pdfium/`（macOS 为 `libpdfium.dylib`，Windows 为 `pdfium.dll`）
+  - 或设置环境变量 `PAGESCOPE_PDFIUM_PATH`
+  - 详见 `src-tauri/resources/pdfium/README.md`
+- 如需运行旧版 Python 后端，额外需要 Python 3.12 与 `uv`
 
 Tauri 环境配置详见官方文档：<https://v2.tauri.app/start/prerequisites/>
 
@@ -67,8 +78,9 @@ Tauri 环境配置详见官方文档：<https://v2.tauri.app/start/prerequisites
 
 ```bash
 pnpm install
-uv python install 3.12
-uv sync --project server --extra dev
+# 仅在运行旧版 server/ 时需要：
+# uv python install 3.12
+# uv sync --project server --extra dev
 ```
 
 ### 开发
@@ -77,7 +89,7 @@ uv sync --project server --extra dev
 
 ```bash
 pnpm dev:all
-# Python 引擎：http://127.0.0.1:8000
+# Rust 引擎：http://127.0.0.1:8000
 # Vite 页面：http://localhost:5173
 ```
 
@@ -90,12 +102,14 @@ pnpm tauri dev
 ```
 
 `tauri dev` 会通过 `beforeDevCommand` 自动启动 `pnpm dev:all`，
-不需要再单独开终端跑 `pnpm py:dev`（端口会冲突）。
+不需要再单独开终端跑 `pnpm engine:dev`（端口会冲突）。
 
 **只启动后端**
 
 ```bash
-pnpm py:dev
+pnpm engine:dev
+# 旧版 Python 后端仍可用：
+# pnpm py:dev
 ```
 
 ### 打包
@@ -107,8 +121,9 @@ pnpm tauri build
 构建顺序由 `beforeBuildCommand: pnpm build:all` 保证：
 
 1. `vue-tsc` 类型检查 + Vite 构建前端
-2. PyInstaller 把 Python 引擎打成 `--onedir` sidecar
-3. Tauri 生成安装包
+2. Tauri 编译并内嵌 Rust 引擎，生成安装包
+
+首次打包需要下载 Rust 依赖，耗时会比较长。
 
 常见产物位置：
 
@@ -116,8 +131,6 @@ pnpm tauri build
 - macOS DMG：`src-tauri/target/release/bundle/dmg/PageScope_*.dmg`
 - Windows MSI：`src-tauri/target/release/bundle/msi/*.msi`
 - Windows NSIS：`src-tauri/target/release/bundle/nsis/*-setup.exe`
-
-首次打包需要下载 Rust 依赖并打包 Python，耗时会比较长。
 
 ## 未签名安装包如何运行
 

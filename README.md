@@ -52,10 +52,9 @@ leaves your machine.
 
 ## Tech stack
 
-- **Desktop shell**: Tauri 2 (Rust)
+- **Desktop shell / backend**: Tauri 2 + Rust (`pagescope-core` / `pagescope-server`, axum + PDFium + image)
 - **Frontend**: Vue 3 + Element Plus + UnoCSS + vue-i18n
-- **Backend**: FastAPI + pdfplumber / pypdfium2 + Pillow + rapidfuzz / diff-match-patch
-- **Packaging**: Vite builds the frontend, PyInstaller builds the Python sidecar as `--onedir`, and Tauri produces the installer.
+- **Legacy backend**: the FastAPI implementation in `server/` is retained for reference/fallback and is not part of the default build.
 
 ## Getting started
 
@@ -63,10 +62,14 @@ leaves your machine.
 
 - **Node.js** 20+ (22 recommended) and **pnpm**
 - **Rust** stable toolchain (including Cargo)
-- **Python 3.12** and **uv**
 - Platform dependencies:
   - macOS: Xcode Command Line Tools
   - Windows: Microsoft C++ Build Tools + WebView2 Runtime (usually preinstalled on Windows 10/11)
+- PDFium dynamic library (required for PDF parsing):
+  - put it in `src-tauri/resources/pdfium/` (`libpdfium.dylib` on macOS, `pdfium.dll` on Windows)
+  - or set `PAGESCOPE_PDFIUM_PATH`
+  - see `src-tauri/resources/pdfium/README.md`
+- Python 3.12 and `uv` are only needed to run the legacy `server/` backend.
 
 See the Tauri prerequisites guide: <https://v2.tauri.app/start/prerequisites/>
 
@@ -74,8 +77,9 @@ See the Tauri prerequisites guide: <https://v2.tauri.app/start/prerequisites/>
 
 ```bash
 pnpm install
-uv python install 3.12
-uv sync --project server --extra dev
+# Only needed for the legacy server/:
+# uv python install 3.12
+# uv sync --project server --extra dev
 ```
 
 ### Development
@@ -84,7 +88,7 @@ uv sync --project server --extra dev
 
 ```bash
 pnpm dev:all
-# Python engine: http://127.0.0.1:8000
+# Rust engine: http://127.0.0.1:8000
 # Vite app: http://localhost:5173
 ```
 
@@ -97,12 +101,14 @@ pnpm tauri dev
 ```
 
 `tauri dev` starts `pnpm dev:all` automatically through `beforeDevCommand`,
-so do not run `pnpm py:dev` separately (the port would conflict).
+so do not run `pnpm engine:dev` separately (the port would conflict).
 
 **Backend only**
 
 ```bash
-pnpm py:dev
+pnpm engine:dev
+# The legacy Python backend is still available:
+# pnpm py:dev
 ```
 
 ### Build
@@ -114,8 +120,7 @@ pnpm tauri build
 The build order is enforced by `beforeBuildCommand: pnpm build:all`:
 
 1. `vue-tsc` type check + Vite frontend build
-2. PyInstaller packages the Python engine as an `--onedir` sidecar
-3. Tauri produces the installer
+2. Tauri compiles the embedded Rust engine and produces the installer
 
 Common output locations:
 
@@ -123,8 +128,6 @@ Common output locations:
 - macOS DMG: `src-tauri/target/release/bundle/dmg/PageScope_*.dmg`
 - Windows MSI: `src-tauri/target/release/bundle/msi/*.msi`
 - Windows NSIS: `src-tauri/target/release/bundle/nsis/*-setup.exe`
-
-The first build downloads Rust dependencies and packages Python, so it can take a while.
 
 ## Running unsigned packages
 

@@ -1,41 +1,18 @@
 //! 全项目**唯一**的路径解析处。
 //!
-//! 开发态和打包态的资源位置完全不同，平台之间也有差异。
-//! 把这些差异全部关在这一个文件里，其他地方一律 `use crate::paths::*`，
-//! 不要在业务代码里拼路径。
-//!
-//! 这个模式来自 upscayl 的 electron/utils/get-resource-paths.ts。
+//! 新架构下引擎是进程内 Rust 服务，不再需要解析 Python sidecar 可执行文件路径。
 
 use std::path::PathBuf;
 
 use tauri::{AppHandle, Manager};
 
-/// 引擎可执行文件名。Windows 要带 .exe。
-#[cfg(windows)]
-pub const ENGINE_EXE: &str = "pagescope-engine.exe";
-#[cfg(not(windows))]
-pub const ENGINE_EXE: &str = "pagescope-engine";
-
-/// 引擎可执行文件的绝对路径。
+/// 应用数据目录。
 ///
-/// 打包后它在 `Contents/Resources/engine/`（macOS）或安装目录的
-/// `resources/engine/`（Windows/Linux）下——由 tauri.conf.json 的
-/// `bundle.resources` 把 PyInstaller 的 --onedir 产物整个搬过去。
-pub fn engine_path(app: &AppHandle) -> Result<PathBuf, String> {
-    let dir = app
-        .path()
-        .resource_dir()
-        .map_err(|e| format!("拿不到 resource_dir: {e}"))?;
-    Ok(dir.join("engine").join(ENGINE_EXE))
-}
-
-/// 模型和数据目录。
-///
-/// ⚠️ macOS 上**绝对不能**写进 .app bundle：那会破坏代码签名，而且
-///    bundle 是只读的。必须放 app_data_dir：
-///        macOS   ~/Library/Application Support/com.pagescope.app/
-///        Windows %APPDATA%\com.pagescope.app\
-///        Linux   ~/.local/share/com.pagescope.app/
+/// macOS 上不能写进 .app bundle（只读且破坏签名），必须放 app_data_dir：
+///   macOS   ~/Library/Application Support/com.pagescope.app/
+///   Windows %APPDATA%\com.pagescope.app\
+///   Linux   ~/.local/share/com.pagescope.app/
+#[allow(dead_code)]
 pub fn app_data_dir(app: &AppHandle) -> Result<PathBuf, String> {
     let dir = app
         .path()
@@ -46,15 +23,35 @@ pub fn app_data_dir(app: &AppHandle) -> Result<PathBuf, String> {
 }
 
 /// OCR 模型目录。
+#[allow(dead_code)]
 pub fn model_dir(app: &AppHandle) -> Result<PathBuf, String> {
     let dir = app_data_dir(app)?.join("models");
     std::fs::create_dir_all(&dir).map_err(|e| format!("创建模型目录失败: {e}"))?;
     Ok(dir)
 }
 
-/// 任务工作目录（页面图、中间产物）。
-pub fn workspace_dir(app: &AppHandle) -> Result<PathBuf, String> {
-    let dir = app_data_dir(app)?.join("workspace");
-    std::fs::create_dir_all(&dir).map_err(|e| format!("创建工作目录失败: {e}"))?;
-    Ok(dir)
+/// PDFium 动态库候选路径（打包后随 resources 分发）。
+#[allow(dead_code)]
+pub fn pdfium_path(app: &AppHandle) -> Option<PathBuf> {
+    if let Ok(existing) = std::env::var("PAGESCOPE_PDFIUM_PATH") {
+        if !existing.is_empty() {
+            return Some(PathBuf::from(existing));
+        }
+    }
+
+    let dir = app.path().resource_dir().ok()?.join("pdfium");
+    #[cfg(target_os = "macos")]
+    let names = ["libpdfium.dylib"];
+    #[cfg(target_os = "windows")]
+    let names = ["pdfium.dll"];
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let names = ["libpdfium.so"];
+
+    for name in names {
+        let candidate = dir.join(name);
+        if candidate.is_file() {
+            return Some(candidate);
+        }
+    }
+    None
 }

@@ -40,7 +40,7 @@
       "icons/icon.ico"
     ],
     "resources": {
-      "binaries/engine/": "engine/"
+      "resources/pdfium/": "pdfium/"
     },
     "macOS": {
       "minimumSystemVersion": "11.0"

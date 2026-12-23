@@ -1,0 +1,21 @@
+[package]
+name = "pagescope-core"
+version = "0.1.0"
+edition = "2021"
+description = "PageScope core engine — PDF & Image Diff"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4"] }
+thiserror = "2"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+regex = "1"
+unicode-normalization = "0.1"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "tiff", "webp", "gif"] }
+tiff = "0.11"
+kamadak-exif = "0.6"
+pdfium-render = "0.8"
+
+[dev-dependencies]
+tempfile = "3"

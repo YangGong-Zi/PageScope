@@ -1,0 +1,8 @@
+[package]
+name = "pagescope-ocr"
+version = "0.1.0"
+edition = "2021"
+description = "PageScope OCR engine (PP-OCRv5 ONNX via ONNX Runtime)"
+
+[dependencies]
+pagescope-core = { path = "../pagescope-core" }
