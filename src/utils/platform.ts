@@ -3,6 +3,7 @@
 const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent
 
 export const isMac = /Macintosh|Mac OS X/.test(ua)
+export const isWindows = /Windows/.test(ua)
 
 /** macOS 用 ⌘，其他平台用 Ctrl。 */
 export const commandKeyLabel = isMac ? '⌘' : 'Ctrl'

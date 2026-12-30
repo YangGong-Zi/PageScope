@@ -173,6 +173,12 @@ const clearSide = (side: 'old' | 'new') => {
   else newPath.value = ''
 }
 
+const dropDocument = (side: 'old' | 'new', path: string) => {
+  if (running.value) return
+  if (side === 'old') oldPath.value = path
+  else newPath.value = path
+}
+
 const clearSelection = () => {
   oldPath.value = ''
   newPath.value = ''
@@ -228,6 +234,7 @@ async function run() {
         :engine-state="engineState"
         @pick="choose"
         @clear="clearSide"
+        @drop="dropDocument"
         @swap="swap"
         @clear-all="clearSelection"
         @toggle-mock="toggleMock"

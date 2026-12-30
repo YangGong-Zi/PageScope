@@ -66,11 +66,13 @@
     <section class="toolbar">
       <div class="doc-slots">
         <DocumentSlot
+          ref="oldSlotRef"
           :label="t('app.file.oldLabel')"
           :path="oldPath"
           :placeholder="t('app.file.pickShort')"
           :clear-label="t('app.file.clear')"
           :disabled="running"
+          :drop-active="dropSide === 'old'"
           @pick="emit('pick', 'old')"
           @clear="emit('clear', 'old')"
         />
@@ -86,11 +88,13 @@
           <el-icon><SwitchIcon /></el-icon>
         </el-button>
         <DocumentSlot
+          ref="newSlotRef"
           :label="t('app.file.newLabel')"
           :path="newPath"
           :placeholder="t('app.file.pickShort')"
           :clear-label="t('app.file.clear')"
           :disabled="running"
+          :drop-active="dropSide === 'new'"
           @pick="emit('pick', 'new')"
           @clear="emit('clear', 'new')"
         />
@@ -118,11 +122,13 @@
  *
  * 只负责展示和发事件；文件路径、比对状态仍由 App.vue 持有。
  */
-import { computed } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Check, Delete, Document, MoreFilled, Setting, Switch as SwitchIcon } from '@element-plus/icons-vue'
 import DocumentSlot from '@/components/DocumentSlot.vue'
 import { FEATURE_FLAGS } from '@common/feature-flags'
+import { watchFileDrop, type DropPoint } from '@/desktop'
+import { isDocumentPath } from '@/utils/document'
 import { settingsShortcutLabel } from '@/utils/platform'
 
 const props = defineProps<{
@@ -140,6 +146,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   pick: [side: 'old' | 'new']
   clear: [side: 'old' | 'new']
+  drop: [side: 'old' | 'new', path: string]
   swap: []
   'clear-all': []
   'toggle-mock': []
@@ -160,6 +167,62 @@ const onMenuCommand = (command: string | number | object) => {
   else if (command === 'clear') emit('clear-all')
   else if (command === 'toggleMock') emit('toggle-mock')
 }
+
+/** 拖拽悬停目标槽位；null 表示没有命中或拖入的不是受支持文档。 */
+const dropSide = ref<'old' | 'new' | null>(null)
+const oldSlotRef = ref<InstanceType<typeof DocumentSlot> | null>(null)
+const newSlotRef = ref<InstanceType<typeof DocumentSlot> | null>(null)
+
+/** 按拖拽坐标（已由 desktop/dragDrop 统一成 CSS 像素）做槽位命中测试。 */
+function slotAt(position: DropPoint): 'old' | 'new' | null {
+  if (props.running) return null
+  const { x, y } = position
+  const slots: Array<['old' | 'new', InstanceType<typeof DocumentSlot> | null]> = [
+    ['old', oldSlotRef.value],
+    ['new', newSlotRef.value],
+  ]
+  for (const [side, slot] of slots) {
+    const el = slot?.$el as HTMLElement | undefined
+    if (!el) continue
+    const rect = el.getBoundingClientRect()
+    if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) return side
+  }
+  return null
+}
+
+let stopDragDropWatch: (() => void) | null = null
+let draggingSupported = false
+
+// 拖拽选文件走 Tauri 的 drag-drop 事件，而不是 el-input / HTML5 drop：
+// 槽位需要的是磁盘绝对路径，浏览器 File 对象给不了；且 Tauri 默认接管系统
+// 文件拖放（dragDropEnabled），HTML5 drop 事件根本不会触发。
+onMounted(() => {
+  stopDragDropWatch = watchFileDrop({
+    enter: (paths, position) => {
+      draggingSupported = paths.some(isDocumentPath)
+      dropSide.value = draggingSupported ? slotAt(position) : null
+    },
+    over: (position) => {
+      dropSide.value = draggingSupported ? slotAt(position) : null
+    },
+    leave: () => {
+      draggingSupported = false
+      dropSide.value = null
+    },
+    drop: (paths, position) => {
+      const side = draggingSupported ? slotAt(position) : null
+      const path = paths.find(isDocumentPath)
+      draggingSupported = false
+      dropSide.value = null
+      if (side && path) emit('drop', side, path)
+    },
+  })
+})
+
+onUnmounted(() => {
+  stopDragDropWatch?.()
+  stopDragDropWatch = null
+})
 </script>
 
 <style scoped>

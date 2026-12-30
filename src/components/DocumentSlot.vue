@@ -1,7 +1,11 @@
 <template>
   <div
     class="doc-slot"
-    :class="{ 'doc-slot--filled': !!path, 'doc-slot--disabled': disabled }"
+    :class="{
+      'doc-slot--filled': !!path,
+      'doc-slot--disabled': disabled,
+      'doc-slot--drop': dropActive,
+    }"
   >
     <button
       type="button"
@@ -52,6 +56,8 @@ const props = defineProps<{
   clearLabel: string
   /** 比对进行中禁用选择与清除 */
   disabled?: boolean
+  /** 文件正被拖拽悬停在此槽位上 */
+  dropActive?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -89,6 +95,16 @@ const name = computed(() => (props.path ? basename(props.path) : props.placehold
 
 .doc-slot--disabled {
   opacity: 0.6;
+}
+
+.doc-slot--drop {
+  border-color: var(--app-accent);
+  background: var(--app-accent-soft);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+}
+
+.doc-slot--drop .doc-slot__icon {
+  color: var(--app-accent);
 }
 
 .doc-slot__main {
